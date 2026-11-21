@@ -95,7 +95,10 @@ target/
 .pytest_cache
 
 user_manual.pdf
+user-manual.pdf
 
 /output/
 
 /models/
+
+/scripts/

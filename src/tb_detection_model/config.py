@@ -45,6 +45,8 @@ class ModelConfig:
     seed: int = 42
     num_workers: int = 2
     dual_representation: bool = True
+    hf_model: str | None = None
+    pretrained_weights: Path | None = None
 
 
 STARTER_CONFIG = """# TB Detection Model experiment configuration.
@@ -160,6 +162,7 @@ def _default_mapping() -> dict[str, object]:
             "seed": 42,
             "num_workers": 2,
             "dual_representation": True,
+            "hf_model": None,
         },
     }
 
@@ -449,7 +452,12 @@ def _make_model_config(values: Mapping[str, object]) -> ModelConfig:
         )
         augment = bool(model.get("augment", True))
         dual_representation = bool(model.get("dual_representation", True))
-
+        hf_model_val = model.get("hf_model")
+        hf_model = str(hf_model_val).strip() if hf_model_val else None
+        pw_val = model.get("pretrained_weights")
+        pretrained_weights = (
+            Path(str(pw_val)) if pw_val is not None else None
+        )
         _validate_model_config_bounds(
             epochs=epochs,
             batch_size=batch_size,
@@ -477,6 +485,8 @@ def _make_model_config(values: Mapping[str, object]) -> ModelConfig:
             seed=seed,
             num_workers=num_workers,
             dual_representation=dual_representation,
+            hf_model=hf_model,
+            pretrained_weights=pretrained_weights,
         )
     except (KeyError, TypeError, ValueError) as exc:
         if isinstance(exc, ConfigFileError):
@@ -519,6 +529,7 @@ def as_model_dict(config: ModelConfig) -> dict[str, object]:
             "device": config.device,
             "seed": config.seed,
             "num_workers": config.num_workers,
+            "hf_model": config.hf_model,
         }
     }
 

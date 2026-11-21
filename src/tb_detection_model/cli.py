@@ -17,6 +17,7 @@ from .models.predict_model import (
     evaluate_model,
     load_trained_model,
     predict_image,
+    pull_model_from_huggingface,
     save_evaluation_report,
 )
 from .models.metadata import (
@@ -35,7 +36,7 @@ from .models.train_model import (
 )
 from .data.create_interim import create_interim_samples
 from .data.extract import INTERIM_DIR, RAW_DIR, extract_all_datasets
-from .data.make_dataset import build_dataset
+from .data.make_dataset import DEFAULT_PROCESSED_DIR, build_dataset
 from .config import (
     DEFAULT_CONFIG_PATH,
     ConfigFileError,
@@ -44,11 +45,22 @@ from .config import (
     load_model_config,
     write_starter_config,
 )
+from .status import (
+    format_status_dict,
+    format_status_rich,
+    get_system_status,
+)
+from .wizard import run_wizard
+from .repl import start_repl
 
 
 app = typer.Typer(
     name="tb-detection-model",
-    help="Prepare and inspect tuberculosis chest-X-ray datasets.",
+    help=(
+        "Prepare, train, evaluate, and inspect tuberculosis chest-X-ray "
+        "datasets and models. Use 'repl' for interactive shell or "
+        "'wizard' for guided workflows."
+    ),
     no_args_is_help=True,
 )
 data_app = typer.Typer(help="Dataset workflows; `data build` is recommended.")
@@ -79,7 +91,7 @@ def root_callback(
         ),
     ] = None,
 ) -> None:
-    """Discover grouped data and configuration commands."""
+    """Discover grouped data, model, config, REPL, and wizard commands."""
 
 
 def _config(
@@ -313,14 +325,71 @@ def interim_command(
 
 
 @data_app.command("validate")
-def validate_command() -> None:
-    """UNSUPPORTED: the existing processed-data validator is incomplete."""
-    _fail(
-        RuntimeError(
-            "UNSUPPORTED: data validation is not wired because "
-            "src/data/validate_processed.py is incomplete"
+def validate_command(
+    processed_dir: Annotated[
+        Path,
+        typer.Option(
+            "--processed-dir",
+            "-d",
+            help="Processed dataset directory containing train/val/test.",
+        ),
+    ] = DEFAULT_PROCESSED_DIR,
+    manifest_path: Annotated[
+        Optional[Path],
+        typer.Option(
+            "--manifest",
+            "-m",
+            help="Optional explicit path to manifest.csv.",
+        ),
+    ] = None,
+    report_path: Annotated[
+        Path,
+        typer.Option(
+            "--report",
+            "-r",
+            help="Path to output validation text report.",
+        ),
+    ] = Path("reports/data_validation.txt"),
+    json_output: Annotated[
+        bool,
+        typer.Option(
+            "--json",
+            help="Output validation results in JSON format.",
+        ),
+    ] = False,
+) -> None:
+    """Validate dataset integrity, manifest, and split consistency."""
+    try:
+        from .data.validate_processed import validate_dataset
+
+        result = validate_dataset(
+            processed_dir=processed_dir,
+            manifest_path=manifest_path,
+            report_path=report_path,
         )
-    )
+        if json_output:
+            typer.echo(json.dumps(result.as_dict(), indent=2))
+        else:
+            if result.is_valid:
+                typer.echo(
+                    f"Validation successful: {result.total_images_checked} "
+                    f"images verified across all splits."
+                )
+                typer.echo(f"Report written to: {report_path}")
+            else:
+                typer.echo(
+                    f"Validation failed with {len(result.errors)} errors."
+                )
+                for err in result.errors[:10]:
+                    typer.echo(f" - {err}")
+                if len(result.errors) > 10:
+                    typer.echo(f" ... and {len(result.errors) - 10} more.")
+                raise RuntimeError(
+                    f"Dataset validation failed with {len(result.errors)} "
+                    f"errors. See {report_path} for full details."
+                )
+    except Exception as exc:
+        _fail(exc)
 
 
 @config_app.command("init")
@@ -533,6 +602,7 @@ def _collect_k8s_args(
     evaluate_test: bool,
     eval_split: str,
     dual_representation: bool | None = None,
+    pretrained_weights: Path | None = None,
 ) -> list[str]:
     args: list[str] = ["--no-k8s-gpu", "--device", "cuda"]
     options = [
@@ -551,6 +621,7 @@ def _collect_k8s_args(
         ("--eval-split", eval_split),
         ("--seed", seed),
         ("--num-workers", num_workers),
+        ("--pretrained-weights", pretrained_weights),
     ]
     for flag, val in options:
         if val is not None:
@@ -599,6 +670,7 @@ def _collect_overrides(
     seed: int | None,
     num_workers: int | None,
     dual_representation: bool | None = None,
+    pretrained_weights: Path | None = None,
 ) -> dict[str, object]:
     mapping: dict[str, object] = {
         "model.data_dir": str(data_dir) if data_dir else None,
@@ -619,6 +691,9 @@ def _collect_overrides(
         "model.seed": seed,
         "model.num_workers": num_workers,
         "model.dual_representation": dual_representation,
+        "model.pretrained_weights": (
+            str(pretrained_weights) if pretrained_weights else None
+        ),
     }
     return {k: v for k, v in mapping.items() if v is not None}
 
@@ -793,6 +868,14 @@ def train_command(
             help="Evaluate on test split after training and generate report.",
         ),
     ] = True,
+    pretrained_weights: Annotated[
+        Optional[Path],
+        typer.Option(
+            "--pretrained-weights",
+            "--init-weights",
+            help="Pretrained backbone weights (.pt / .pth / SimCLR).",
+        ),
+    ] = None,
 ) -> None:
     """Train DINOv2 model on preprocessed chest X-ray images."""
     if k8s_gpu:
@@ -801,7 +884,7 @@ def train_command(
             epochs, batch_size, learning_rate, backbone_lr,
             freeze_backbone, train_top_k, patience, auto_class_weights,
             pos_weight, augment, seed, num_workers, evaluate_test,
-            eval_split, dual_representation,
+            eval_split, dual_representation, pretrained_weights,
         )
         try:
             _run_k8s_gpu_job(args)
@@ -818,6 +901,7 @@ def train_command(
         epochs, batch_size, learning_rate, freeze_backbone,
         backbone_lr, train_top_k, patience, auto_class_weights,
         pos_weight, augment, device, seed, num_workers, dual_representation,
+        pretrained_weights,
     )
     try:
         model_cfg = load_model_config(config_path, overrides=overrides)
@@ -842,6 +926,7 @@ def train_command(
         num_workers=model_cfg.num_workers,
         seed=model_cfg.seed,
         dual_representation=model_cfg.dual_representation,
+        pretrained_weights=model_cfg.pretrained_weights,
     )
 
     try:
@@ -858,15 +943,64 @@ def train_command(
         _fail(exc)
 
 
+def _resolve_model_targets(
+    model_path: str | None,
+    hf_model: str | None,
+    config_path: Path | None,
+) -> tuple[str | None, str | None]:
+    """Resolve effective model path and Hugging Face model identifier."""
+    target_hf = hf_model
+    target_path = model_path
+    if config_path is not None or DEFAULT_CONFIG_PATH.exists():
+        try:
+            cfg = load_model_config(config_path)
+            if not target_hf and not target_path:
+                if cfg.hf_model:
+                    target_hf = cfg.hf_model
+                else:
+                    target_path = str(cfg.output_dir)
+        except Exception:
+            pass
+
+    if not target_hf and not target_path:
+        target_path = "models/dinov2"
+    return target_path, target_hf
+
+
 @model_app.command("evaluate")
 def evaluate_command(
     model_path: Annotated[
-        Path,
+        Optional[str],
         typer.Option(
             "--model-path",
             help="Path to trained model directory or checkpoint .pt file.",
         ),
-    ] = Path("models/dinov2"),
+    ] = None,
+    hf_model: Annotated[
+        Optional[str],
+        typer.Option(
+            "--hf-model",
+            help="Hugging Face model repository ID to load directly.",
+        ),
+    ] = None,
+    hf_token: Annotated[
+        Optional[str],
+        typer.Option(
+            "--hf-token",
+            help="Hugging Face API token for private or gated models.",
+        ),
+    ] = None,
+    revision: Annotated[
+        Optional[str],
+        typer.Option(
+            "--revision",
+            help="Specific model branch, tag, or commit on Hugging Face.",
+        ),
+    ] = None,
+    config_path: Annotated[
+        Optional[Path],
+        typer.Option("--config", help="TOML configuration file."),
+    ] = None,
     data_dir: Annotated[
         Path,
         typer.Option("--data-dir", help="Path to processed data directory."),
@@ -901,10 +1035,19 @@ def evaluate_command(
         ),
     ] = True,
 ) -> None:
-    """Evaluate a trained model checkpoint and output performance metrics."""
+    """Evaluate a model on a dataset split and output metrics."""
     try:
         dev = get_device(device)
-        model = load_trained_model(model_path, device=dev)
+        target_path, target_hf = _resolve_model_targets(
+            model_path, hf_model, config_path
+        )
+        model = load_trained_model(
+            model_path_or_dir=target_path,
+            device=dev,
+            hf_model=target_hf,
+            hf_token=hf_token,
+            revision=revision,
+        )
         dataset = TBDataset(
             data_dir, split=split, dual_representation=dual_representation
         )
@@ -912,11 +1055,13 @@ def evaluate_command(
             dataset, batch_size=batch_size, shuffle=False
         )
         metrics, y_true, _, y_prob = evaluate_model(model, dataloader, dev)
-        detected_name = (
-            "densenet121"
-            if "densenet" in str(model_path).lower()
-            else "facebook/dinov2-small"
-        )
+        if target_hf:
+            detected_name = target_hf
+        elif target_path and "densenet" in str(target_path).lower():
+            detected_name = "densenet121"
+        else:
+            detected_name = "facebook/dinov2-small"
+
         report_file = save_evaluation_report(
             metrics=metrics,
             y_true=y_true,
@@ -940,12 +1085,37 @@ def predict_command(
         ),
     ],
     model_path: Annotated[
-        Path,
+        Optional[str],
         typer.Option(
             "--model-path",
             help="Path to trained model directory or checkpoint .pt file.",
         ),
-    ] = Path("models/dinov2"),
+    ] = None,
+    hf_model: Annotated[
+        Optional[str],
+        typer.Option(
+            "--hf-model",
+            help="Hugging Face model repository ID to load directly.",
+        ),
+    ] = None,
+    hf_token: Annotated[
+        Optional[str],
+        typer.Option(
+            "--hf-token",
+            help="Hugging Face API token for private or gated models.",
+        ),
+    ] = None,
+    revision: Annotated[
+        Optional[str],
+        typer.Option(
+            "--revision",
+            help="Specific model branch, tag, or commit on Hugging Face.",
+        ),
+    ] = None,
+    config_path: Annotated[
+        Optional[Path],
+        typer.Option("--config", help="TOML configuration file."),
+    ] = None,
     device: Annotated[
         str,
         typer.Option(
@@ -969,7 +1139,16 @@ def predict_command(
     """Predict tuberculosis classification for an individual chest X-ray."""
     try:
         dev = get_device(device)
-        model = load_trained_model(model_path, device=dev)
+        target_path, target_hf = _resolve_model_targets(
+            model_path, hf_model, config_path
+        )
+        model = load_trained_model(
+            model_path_or_dir=target_path,
+            device=dev,
+            hf_model=target_hf,
+            hf_token=hf_token,
+            revision=revision,
+        )
         result = predict_image(
             model,
             image_path,
@@ -983,6 +1162,61 @@ def predict_command(
                 f"Prediction: {result['label']} "
                 f"(confidence: {result['probability'] * 100:.2f}%)"
             )
+    except Exception as exc:
+        _fail(exc)
+
+
+@model_app.command("pull")
+def pull_command(
+    repo_id: Annotated[
+        str,
+        typer.Argument(
+            help=(
+                "Hugging Face repository identifier (e.g. "
+                "'facebook/dinov2-small')."
+            )
+        ),
+    ],
+    output_dir: Annotated[
+        Optional[Path],
+        typer.Option(
+            "--output-dir",
+            help=(
+                "Directory to save downloaded model (defaults to "
+                "'models/<repo_name>')."
+            ),
+        ),
+    ] = None,
+    hf_token: Annotated[
+        Optional[str],
+        typer.Option(
+            "--hf-token",
+            help="Hugging Face API token for private/gated models.",
+        ),
+    ] = None,
+    revision: Annotated[
+        Optional[str],
+        typer.Option(
+            "--revision", help="Specific model branch, tag, or commit hash."
+        ),
+    ] = None,
+) -> None:
+    """Download and save a model directly from Hugging Face Hub to disk."""
+    try:
+        if output_dir is None:
+            clean_name = repo_id.removeprefix("hf:").strip().replace("/", "_")
+            output_dir = Path("models") / clean_name
+
+        saved_path = pull_model_from_huggingface(
+            repo_id=repo_id,
+            output_dir=output_dir,
+            token=hf_token,
+            revision=revision,
+        )
+        typer.echo(
+            f"Successfully pulled model '{repo_id}' from Hugging Face to "
+            f"'{saved_path}'."
+        )
     except Exception as exc:
         _fail(exc)
 
@@ -1029,7 +1263,7 @@ def info_model_command(
     model_identifier: Annotated[
         str,
         typer.Argument(
-            help="Model directory name or path (e.g. 'dinov2_518')."
+            help="Model directory name, local path, or Hugging Face repo ID."
         ),
     ],
     models_dir: Annotated[
@@ -1044,6 +1278,20 @@ def info_model_command(
             "--reports-dir", help="Directory containing evaluation reports."
         ),
     ] = Path("reports"),
+    hf: Annotated[
+        bool,
+        typer.Option(
+            "--hf/--local",
+            help="Inspect a remote model from Hugging Face Hub.",
+        ),
+    ] = False,
+    hf_token: Annotated[
+        Optional[str],
+        typer.Option(
+            "--hf-token",
+            help="Hugging Face API token for private or gated models.",
+        ),
+    ] = None,
     json_output: Annotated[
         bool,
         typer.Option(
@@ -1054,7 +1302,13 @@ def info_model_command(
 ) -> None:
     """Inspect detailed metadata, checkpoints, and metrics for a model."""
     try:
-        details = get_model_details(model_identifier, models_dir, reports_dir)
+        details = get_model_details(
+            model_identifier,
+            models_dir,
+            reports_dir,
+            hf=hf,
+            token=hf_token,
+        )
         if json_output:
             typer.echo(json.dumps(details, indent=2))
         else:
@@ -1090,6 +1344,101 @@ def benchmark_command(
             typer.echo(format_benchmark_report(benchmarks))
     except Exception as exc:
         _fail(exc)
+
+
+@app.command("status")
+def status_command(
+    json_output: Annotated[
+        bool,
+        typer.Option(
+            "--json/--plain",
+            help="Output status diagnostics in JSON format.",
+        ),
+    ] = False,
+) -> None:
+    """Inspect environment, configuration, dataset, and model status."""
+    try:
+        status = get_system_status()
+        if json_output:
+            typer.echo(json.dumps(format_status_dict(status), indent=2))
+        else:
+            format_status_rich(status)
+    except Exception as exc:
+        _fail(exc)
+
+
+@app.command("doctor", help="Alias for status diagnostics.")
+def doctor_command(
+    json_output: Annotated[
+        bool,
+        typer.Option(
+            "--json/--plain",
+            help="Output status diagnostics in JSON format.",
+        ),
+    ] = False,
+) -> None:
+    """Alias for status diagnostics."""
+    status_command(json_output=json_output)
+
+
+@app.command("wizard")
+def wizard_command() -> None:
+    """Launch interactive step-by-step guided workflow wizard."""
+    try:
+        run_wizard()
+    except Exception as exc:
+        _fail(exc)
+
+
+@app.command("guide", help="Alias for wizard.")
+def guide_command() -> None:
+    """Alias for wizard."""
+    wizard_command()
+
+
+@app.command("repl")
+def repl_command(
+    history_file: Annotated[
+        Optional[Path],
+        typer.Option(
+            "--history-file",
+            help="Path to REPL session history file.",
+        ),
+    ] = None,
+) -> None:
+    """Launch interactive shell with tab completion and shortcuts."""
+    try:
+        start_repl(history_file=history_file)
+    except Exception as exc:
+        _fail(exc)
+
+
+@app.command("shell", help="Alias for repl interactive shell.")
+def shell_command(
+    history_file: Annotated[
+        Optional[Path],
+        typer.Option(
+            "--history-file",
+            help="Path to REPL session history file.",
+        ),
+    ] = None,
+) -> None:
+    """Alias for repl interactive shell."""
+    repl_command(history_file=history_file)
+
+
+@app.command("interactive", help="Alias for repl interactive shell.")
+def interactive_command(
+    history_file: Annotated[
+        Optional[Path],
+        typer.Option(
+            "--history-file",
+            help="Path to REPL session history file.",
+        ),
+    ] = None,
+) -> None:
+    """Alias for repl interactive shell."""
+    repl_command(history_file=history_file)
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
+import timm
 import torchvision.models as tv_models
 from transformers import AutoModelForImageClassification
 
@@ -56,6 +57,7 @@ class TrainConfig:
     class_weights: list[float] | None = None
     dual_representation: bool = True
     target_size: tuple[int, int] | None = None
+    pretrained_weights: Path | str | None = None
 
 
 class EarlyStopping:
@@ -282,46 +284,273 @@ def is_densenet_model(model_name: str) -> bool:
     )
 
 
+class TimmClassifier(nn.Module):
+    """Timm model wrapper adhering to classification contract."""
+
+    def __init__(
+        self,
+        model_name: str = "resnet18",
+        num_labels: int = 2,
+        pretrained: bool = True,
+        freeze_backbone: bool = False,
+    ) -> None:
+        super().__init__()
+        self.model_name = (
+            model_name.removeprefix("timm/").removeprefix("timm:")
+        )
+        self.num_labels = num_labels
+        self.model = timm.create_model(
+            self.model_name,
+            pretrained=pretrained,
+            num_classes=num_labels,
+        )
+        if freeze_backbone:
+            self.freeze_backbone()
+
+    def get_classifier(self) -> nn.Module | nn.Parameter | None:
+        """Return classification head module or parameter if present."""
+        if hasattr(self.model, "get_classifier"):
+            return self.model.get_classifier()
+        return getattr(self.model, "classifier", None)
+
+    def freeze_backbone(self) -> None:
+        """Freeze all parameters except classifier head."""
+        classifier = self.get_classifier()
+        head_params: set[nn.Parameter] = set()
+        if isinstance(classifier, nn.Module):
+            head_params.update(classifier.parameters())
+        elif isinstance(classifier, nn.Parameter):
+            head_params.add(classifier)
+
+        for param in self.model.parameters():
+            if param not in head_params:
+                param.requires_grad = False
+
+    def forward(
+        self,
+        pixel_values: torch.Tensor | None = None,
+        images: torch.Tensor | None = None,
+        **kwargs: Any,
+    ) -> SimpleNamespace:
+        x = pixel_values if pixel_values is not None else images
+        if x is None:
+            raise ValueError(
+                "Forward pass requires pixel_values or images tensor"
+            )
+        logits = self.model(x)
+        return SimpleNamespace(logits=logits)
+
+    def save_pretrained(self, save_directory: Path | str) -> None:
+        """Save model weights and configuration to directory."""
+        save_path = Path(save_directory)
+        save_path.mkdir(parents=True, exist_ok=True)
+        torch.save(self.state_dict(), save_path / "model.pt")
+        config_data = {
+            "model_type": "timm",
+            "model_name": self.model_name,
+            "num_labels": self.num_labels,
+            "id2label": ID_TO_LABEL,
+            "label2id": LABEL_TO_ID,
+        }
+        with open(save_path / "config.json", "w", encoding="utf-8") as f:
+            json.dump(config_data, f, indent=2)
+
+
+def is_timm_model(model_name: str) -> bool:
+    """Check if model name indicates a timm registry model."""
+    clean = model_name.removeprefix("timm/").removeprefix("timm:")
+    return bool(timm.is_model(clean))
+
+
+def _unwrap_state_dict(checkpoint: Any) -> dict[str, Any]:
+    """Extract state dict from nested checkpoint wrapper structures."""
+    state_dict = checkpoint
+    wrapper_keys = (
+        "state_dict",
+        "model_state_dict",
+        "model",
+        "net",
+        "encoder",
+    )
+    while isinstance(state_dict, dict):
+        unwrapped = False
+        for key in wrapper_keys:
+            if key in state_dict and isinstance(state_dict[key], dict):
+                if any(
+                    isinstance(v, torch.Tensor)
+                    for v in state_dict[key].values()
+                ):
+                    state_dict = state_dict[key]
+                    unwrapped = True
+                    break
+        if not unwrapped:
+            break
+    return state_dict
+
+
+def _clean_state_dict_key(raw_k: str) -> str:
+    """Strip module and backbone prefixes from parameter key."""
+    prefixes = (
+        "module.",
+        "encoder.",
+        "backbone.",
+        "model.",
+        "online_network.",
+    )
+    clean_k = raw_k
+    stripped = True
+    while stripped:
+        stripped = False
+        for p in prefixes:
+            if clean_k.startswith(p):
+                clean_k = clean_k[len(p):]
+                stripped = True
+                break
+    return clean_k
+
+
+def _match_target_key(
+    clean_k: str, raw_k: str, target_dict: dict[str, torch.Tensor]
+) -> str | None:
+    """Find corresponding key in target model's state dict."""
+    candidates = (
+        clean_k,
+        f"model.{clean_k}",
+        f"backbone.{clean_k}",
+        f"densenet.{clean_k}",
+        raw_k,
+    )
+    for cand in candidates:
+        if cand in target_dict:
+            return cand
+    return None
+
+
+def load_flexible_backbone_state_dict(
+    model: nn.Module, weights_path: Path | str
+) -> dict[str, Any]:
+    """Load pretrained backbone weights into classification model."""
+    path = Path(weights_path)
+    try:
+        checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    except Exception:
+        checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+
+    state_dict = _unwrap_state_dict(checkpoint)
+    discard_terms = (
+        "projection_head",
+        "projector",
+        "contrastive_head",
+        "prototypes",
+    )
+    target_dict = model.state_dict()
+    loaded: dict[str, torch.Tensor] = {}
+    ignored: list[tuple[str, str]] = []
+
+    for raw_k, tensor in state_dict.items():
+        if not isinstance(tensor, torch.Tensor):
+            continue
+        if any(term in raw_k for term in discard_terms):
+            ignored.append((raw_k, "discarded_projection_head"))
+            continue
+
+        clean_k = _clean_state_dict_key(raw_k)
+        matched = _match_target_key(clean_k, raw_k, target_dict)
+
+        if matched is None:
+            ignored.append((raw_k, "not_in_target_model"))
+        elif target_dict[matched].shape != tensor.shape:
+            msg = (
+                f"shape_mismatch: {tensor.shape} vs "
+                f"{target_dict[matched].shape}"
+            )
+            ignored.append((raw_k, msg))
+        else:
+            loaded[matched] = tensor
+
+    model.load_state_dict(loaded, strict=False)
+    LOGGER.info(
+        "Loaded %d backbone weights from %s into %s (%d ignored)",
+        len(loaded),
+        path.name,
+        type(model).__name__,
+        len(ignored),
+    )
+    return {
+        "loaded_count": len(loaded),
+        "loaded_keys": list(loaded.keys()),
+        "ignored_count": len(ignored),
+        "ignored_keys": [item[0] for item in ignored],
+        "ignored_details": ignored,
+        "total_target_keys": len(target_dict),
+    }
+
+
+def _configure_dinov2_unfreezing(
+    model: nn.Module, train_top_k: int, freeze_backbone: bool
+) -> None:
+    """Set requires_grad targets for Hugging Face DINOv2 model."""
+    if freeze_backbone or train_top_k <= 0:
+        for name, param in model.named_parameters():
+            param.requires_grad = ("classifier" in name)
+        return
+
+    num_layers = 12
+    if hasattr(model, "dinov2") and hasattr(model.dinov2, "encoder"):
+        num_layers = len(model.dinov2.encoder.layer)
+    start_idx = max(0, num_layers - train_top_k)
+    unfreeze_prefixes = tuple(
+        f"dinov2.encoder.layer.{idx}."
+        for idx in range(start_idx, num_layers)
+    )
+    for name, param in model.named_parameters():
+        is_target = (
+            "classifier" in name
+            or "dinov2.layernorm" in name
+            or any(name.startswith(p) for p in unfreeze_prefixes)
+        )
+        param.requires_grad = is_target
+
+
 def build_model(
     model_name: str = "facebook/dinov2-small",
     num_labels: int = 2,
     freeze_backbone: bool = False,
     train_top_k: int = 2,
+    pretrained_weights: Path | str | None = None,
+    pretrained: bool = True,
 ) -> nn.Module:
-    """Build and initialize model (DINOv2 or DenseNet121)."""
+    """Build and initialize model (DINOv2, DenseNet121, or timm)."""
+    has_custom = pretrained_weights is not None
+    use_default = pretrained and not has_custom
+
     if is_densenet_model(model_name):
-        return DenseNet121Classifier(
+        model: nn.Module = DenseNet121Classifier(
             num_labels=num_labels,
-            pretrained=True,
+            pretrained=use_default,
             freeze_backbone=freeze_backbone,
         )
-
-    model = AutoModelForImageClassification.from_pretrained(
-        model_name,
-        num_labels=num_labels,
-        id2label=ID_TO_LABEL,
-        label2id=LABEL_TO_ID,
-    )
-
-    if freeze_backbone or train_top_k <= 0:
-        for name, param in model.named_parameters():
-            param.requires_grad = ("classifier" in name)
-    else:
-        num_layers = 12
-        if hasattr(model, "dinov2") and hasattr(model.dinov2, "encoder"):
-            num_layers = len(model.dinov2.encoder.layer)
-        start_idx = max(0, num_layers - train_top_k)
-        unfreeze_prefixes = tuple(
-            f"dinov2.encoder.layer.{idx}."
-            for idx in range(start_idx, num_layers)
+    elif is_timm_model(model_name):
+        model = TimmClassifier(
+            model_name=model_name,
+            num_labels=num_labels,
+            pretrained=use_default,
+            freeze_backbone=freeze_backbone,
         )
-        for name, param in model.named_parameters():
-            is_target = (
-                "classifier" in name
-                or "dinov2.layernorm" in name
-                or any(name.startswith(p) for p in unfreeze_prefixes)
-            )
-            param.requires_grad = is_target
+    else:
+        model = AutoModelForImageClassification.from_pretrained(
+            model_name,
+            num_labels=num_labels,
+            id2label=ID_TO_LABEL,
+            label2id=LABEL_TO_ID,
+        )
+        _configure_dinov2_unfreezing(model, train_top_k, freeze_backbone)
+
+    if pretrained_weights is not None:
+        load_flexible_backbone_state_dict(model, pretrained_weights)
+        if freeze_backbone and hasattr(model, "freeze_backbone"):
+            model.freeze_backbone()
+
     return model
 
 
@@ -429,16 +658,23 @@ def _setup_optimizer(
         if config.backbone_lr is not None
         else config.learning_rate * 0.1
     )
+    head_param_ids: set[int] = set()
+    if hasattr(model, "get_classifier"):
+        clf = model.get_classifier()
+        if isinstance(clf, nn.Module):
+            head_param_ids = {id(p) for p in clf.parameters()}
+        elif isinstance(clf, nn.Parameter):
+            head_param_ids = {id(clf)}
+
     backbone_params = []
     head_params = []
     for name, param in model.named_parameters():
         if not param.requires_grad:
             continue
-        if "classifier" in name:
+        if id(param) in head_param_ids or "classifier" in name:
             head_params.append(param)
         else:
             backbone_params.append(param)
-
     param_groups = []
     if backbone_params:
         param_groups.append({"params": backbone_params, "lr": backbone_lr})
@@ -536,6 +772,7 @@ def train_model(
         num_labels=2,
         freeze_backbone=config.freeze_backbone,
         train_top_k=config.train_top_k,
+        pretrained_weights=config.pretrained_weights,
     ).to(device)
 
     optimizer = _setup_optimizer(model, config)

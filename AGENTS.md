@@ -65,7 +65,11 @@ The installed command is the authoritative interface. Start with discovery:
 
 ```bash
 .venv/bin/tb-detection-model --help
+.venv/bin/tb-detection-model repl
+.venv/bin/tb-detection-model status
+.venv/bin/tb-detection-model wizard
 .venv/bin/tb-detection-model data --help
+.venv/bin/tb-detection-model model --help
 .venv/bin/tb-detection-model config --help
 ```
 
@@ -129,6 +133,9 @@ level.
 The complete command inventory is:
 
 ```text
+tb-detection-model repl             interactive shell with autocompletion
+tb-detection-model status           system and dataset diagnostics
+tb-detection-model wizard           guided step-by-step workflow wizard
 tb-detection-model data build       recommended raw-ZIP-to-PNG workflow
 tb-detection-model data validate    explicit failure: validator is incomplete
 tb-detection-model data extract     legacy extraction compatibility command
@@ -136,13 +143,13 @@ tb-detection-model data interim     legacy sampling compatibility command
 tb-detection-model config init
 tb-detection-model config show
 tb-detection-model config validate
-tb-detection-model model train      train DINOv2 / DenseNet121 on processed data
+tb-detection-model model train      train DINOv2 / DenseNet121 on dataset
 tb-detection-model model evaluate   evaluate model on test/val split and report
 tb-detection-model model predict    run inference on individual chest X-ray
-tb-detection-model model list       list trained models, checkpoints, and performance benchmarks
-tb-detection-model model info       inspect detailed metadata, checkpoints, and metrics for a model
-tb-detection-model model benchmark  display reference model benchmarks and clinical comparison analysis
-
+tb-detection-model model pull       download and save model from Hugging Face
+tb-detection-model model list       list trained models and benchmarks
+tb-detection-model model info       inspect detailed metadata for a model
+tb-detection-model model benchmark  display reference model benchmarks
 Model commands support `--config` and CLI overrides. When running in cluster
 environments with GPU worker nodes, `--k8s-gpu` schedules the training job on
 the worker node with dedicated NVIDIA MIG GPU resources.
@@ -182,28 +189,106 @@ the worker node with dedicated NVIDIA MIG GPU resources.
   --lr 1e-4 \
   --eval-split val
 
-# 4. Evaluate checkpoint on test split (after model selection)
+# 4. Train any vision backbone from timm (e.g. resnet18, convnext_tiny)
+.venv/bin/tb-detection-model model train \
+  --model-name resnet18 \
+  --epochs 5 \
+  --batch-size 32 \
+  --output-dir models/resnet18
+
+# 5. Fine-tune model with self-supervised SlimCLR / SimCLR pretrained weights
+.venv/bin/tb-detection-model model train \
+  --model-name resnet18 \
+  --pretrained-weights checkpoints/slimclr_resnet18.pt \
+  --freeze-backbone \
+  --epochs 5 \
+  --output-dir models/slimclr_resnet18
+
+# 6. Evaluate saved timm model checkpoint
+.venv/bin/tb-detection-model model evaluate \
+  --model-path models/resnet18 \
+  --split test \
+  --report-dir reports/resnet18
+
+# 7. Evaluate checkpoint on test split (after model selection)
 .venv/bin/tb-detection-model model evaluate \
   --model-path models/dinov2_top2 \
   --split test \
   --report-dir reports/dinov2_top2
 
-# 5. Classify an individual image
+# 8. Classify an individual image using local checkpoint (DINOv2, DenseNet, or timm)
 .venv/bin/tb-detection-model model predict \
   --image data/processed/test/Normal/00000002_000.png \
+  --model-path models/resnet18 \
   --json
 
-# 6. List all available models and their evaluation metrics
+# 9. Classify an image loading weights directly from Hugging Face Hub
+.venv/bin/tb-detection-model model predict \
+  --image data/processed/test/Normal/00000002_000.png \
+  --hf-model facebook/dinov2-small \
+  --json
+
+# 10. Download and store a Hugging Face model locally
+.venv/bin/tb-detection-model model pull facebook/dinov2-small \
+  --output-dir models/dinov2_hf
+
+# 11. List all available models and their evaluation metrics
 .venv/bin/tb-detection-model model list
 .venv/bin/tb-detection-model model list --split test --json
 
-# 7. Inspect detailed model metadata, checkpoints, and confusion matrices
+# 12. Inspect detailed model metadata, checkpoints, and confusion matrices
 .venv/bin/tb-detection-model model info dinov2_518
 .venv/bin/tb-detection-model model info dinov2_518 --json
 
-# 8. View reference model benchmarks and clinical comparison analysis
+# 13. Inspect remote Hugging Face model metadata
+.venv/bin/tb-detection-model model info facebook/dinov2-small --hf
+.venv/bin/tb-detection-model model info facebook/dinov2-small --hf --json
+
+# 14. View reference model benchmarks and clinical comparison analysis
 .venv/bin/tb-detection-model model benchmark
 .venv/bin/tb-detection-model model benchmark --json
+```
+
+### Interactive REPL, diagnostics, and guided wizard
+
+Launch the interactive REPL shell (aliases: `shell`, `interactive`):
+
+```bash
+.venv/bin/tb-detection-model repl
+```
+
+The REPL provides prompt-toolkit tab autocompletion for commands, options,
+and filesystem paths, with a colorful vibrant prompt and dynamic multi-option
+completion that suggests remaining flags after typing multiple options,
+backed by history in `~/.tb_detection_history`.
+Shortcuts include:
+- `build` -> `data build`
+- `train` -> `model train`
+- `predict` -> `model predict`
+- `eval` -> `model evaluate`
+- `list` -> `model list`
+- `info` -> `model info`
+- `bench` -> `model benchmark`
+- `show` -> `config show`
+- `status` / `doctor` -> `status`
+- `wizard` / `guide` -> interactive wizard
+- `help` -> command shortcuts overview
+- `history` -> session command history
+- `clear` / `cls` -> clear screen
+- `exit` / `quit` / `q` -> exit shell
+
+Inspect environment, GPU, dataset, models, and reports (alias: `doctor`):
+
+```bash
+.venv/bin/tb-detection-model status
+.venv/bin/tb-detection-model status --json
+.venv/bin/tb-detection-model doctor --json
+```
+
+Launch the interactive guided wizard (alias: `guide`):
+
+```bash
+.venv/bin/tb-detection-model wizard
 ```
 
 `data validate` remains intentionally discoverable but fails with an actionable

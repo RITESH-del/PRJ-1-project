@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Any
 
@@ -121,6 +122,21 @@ def evaluate_model(
     return metrics, y_true, y_pred, y_prob
 
 
+def _inspect_directory_config(path: Path) -> tuple[str, str]:
+    """Extract model_type and model_name from config.json if present."""
+    config_file = path / "config.json"
+    if not config_file.exists():
+        return "", ""
+    try:
+        with open(config_file, encoding="utf-8") as f:
+            cfg = json.load(f)
+        return str(cfg.get("model_type", "")), str(
+            cfg.get("model_name", "")
+        )
+    except Exception:
+        return "", ""
+
+
 def _load_from_directory(
     path: Path,
     model_name: str,
@@ -130,34 +146,22 @@ def _load_from_directory(
     from tb_detection_model.models.train_model import (
         build_model,
         is_densenet_model,
+        is_timm_model,
     )
+
+    model_type, cfg_name = _inspect_directory_config(path)
+    target_name = cfg_name or model_name
 
     for ckpt_name in ("best_model.pt", "final_model.pt", "model.pt"):
         candidate = path / ckpt_name
         if candidate.is_file():
-            return _load_from_file(candidate, model_name, device)
+            return _load_from_file(candidate, target_name, device)
 
-    config_file = path / "config.json"
-    is_densenet = is_densenet_model(model_name)
-    if config_file.exists():
-        try:
-            with open(config_file, encoding="utf-8") as f:
-                cfg = json.load(f)
-            cfg_name = str(cfg.get("model_name", cfg.get("model_type", "")))
-            if is_densenet_model(cfg_name):
-                is_densenet = True
-        except Exception:
-            pass
+    if is_densenet_model(target_name) or model_type == "densenet121":
+        return build_model("densenet121", num_labels=2, pretrained=False)
 
-    if is_densenet:
-        model = build_model("densenet121", num_labels=2)
-        pt_file = path / "model.pt"
-        if pt_file.exists():
-            state = torch.load(
-                pt_file, map_location=device, weights_only=False
-            )
-            model.load_state_dict(state)
-        return model
+    if is_timm_model(target_name) or model_type == "timm":
+        return build_model(target_name, num_labels=2, pretrained=False)
 
     return AutoModelForImageClassification.from_pretrained(
         path,
@@ -177,9 +181,13 @@ def _load_from_file(
     checkpoint = torch.load(path, map_location=device, weights_only=False)
     target_name = model_name
     if isinstance(checkpoint, dict) and "model_name" in checkpoint:
-        target_name = checkpoint["model_name"]
+        target_name = str(checkpoint["model_name"])
+    else:
+        model_type, cfg_name = _inspect_directory_config(path.parent)
+        if cfg_name:
+            target_name = cfg_name
 
-    model = build_model(target_name, num_labels=2)
+    model = build_model(target_name, num_labels=2, pretrained=False)
     if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
         state_dict = checkpoint["model_state_dict"]
     else:
@@ -188,24 +196,148 @@ def _load_from_file(
     return model
 
 
+def is_hf_identifier(identifier: str) -> bool:
+    """Check whether a string matches a Hugging Face repo identifier."""
+    cleaned = identifier.strip()
+    if cleaned.startswith("hf:"):
+        return True
+    if "/" in cleaned and not Path(cleaned).exists():
+        return True
+    return False
+
+
+def load_from_huggingface(
+    repo_id: str,
+    device: torch.device | None = None,
+    num_labels: int = 2,
+    token: str | None = None,
+    revision: str | None = None,
+) -> nn.Module:
+    """Load an image classification model directly from Hugging Face Hub."""
+    if device is None:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    clean_repo = repo_id.removeprefix("hf:").strip()
+    auth_token = token or os.environ.get("HF_TOKEN")
+    transformers.logging.set_verbosity_error()
+
+    try:
+        model = AutoModelForImageClassification.from_pretrained(
+            clean_repo,
+            num_labels=num_labels,
+            id2label=ID_TO_LABEL,
+            label2id=LABEL_TO_ID,
+            ignore_mismatched_sizes=True,
+            token=auth_token,
+            revision=revision,
+        )
+    except Exception as exc:
+        raise RuntimeError(
+            f"Failed to load model from Hugging Face repository "
+            f"'{clean_repo}': {exc}"
+        ) from exc
+
+    model.to(device)
+    model.eval()
+    return model
+
+
+def pull_model_from_huggingface(
+    repo_id: str,
+    output_dir: Path | str,
+    token: str | None = None,
+    revision: str | None = None,
+) -> Path:
+    """Download and save a model from Hugging Face Hub to a directory."""
+    clean_repo = repo_id.removeprefix("hf:").strip()
+    out_path = Path(output_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+    auth_token = token or os.environ.get("HF_TOKEN")
+
+    model = AutoModelForImageClassification.from_pretrained(
+        clean_repo,
+        num_labels=2,
+        id2label=ID_TO_LABEL,
+        label2id=LABEL_TO_ID,
+        ignore_mismatched_sizes=True,
+        token=auth_token,
+        revision=revision,
+    )
+    model.save_pretrained(out_path)
+
+    try:
+        from transformers import AutoImageProcessor
+
+        processor = AutoImageProcessor.from_pretrained(
+            clean_repo,
+            token=auth_token,
+            revision=revision,
+        )
+        processor.save_pretrained(out_path)
+    except Exception:
+        pass
+
+    return out_path
+
+
 def load_trained_model(
-    model_path_or_dir: Path | str,
+    model_path_or_dir: Path | str | None = None,
     model_name: str = "facebook/dinov2-small",
     device: torch.device | None = None,
+    hf_model: str | None = None,
+    hf_token: str | None = None,
+    revision: str | None = None,
 ) -> nn.Module:
-    """Load model weights from checkpoint file or saved directory."""
-    path = Path(model_path_or_dir)
+    """Load model weights from checkpoint, directory, or Hugging Face."""
     if device is None:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     transformers.logging.set_verbosity_error()
 
+    if hf_model:
+        return load_from_huggingface(
+            hf_model,
+            device=device,
+            token=hf_token,
+            revision=revision,
+        )
+
+    if model_path_or_dir is None:
+        from tb_detection_model.models.train_model import (
+            build_model,
+            is_timm_model,
+        )
+
+        if is_timm_model(model_name):
+            model = build_model(model_name, num_labels=2, pretrained=True)
+            model.to(device)
+            model.eval()
+            return model
+        raise ValueError("Either model_path or hf_model must be specified.")
+
+    path_str = str(model_path_or_dir)
+    if is_hf_identifier(path_str):
+        return load_from_huggingface(
+            path_str,
+            device=device,
+            token=hf_token,
+            revision=revision,
+        )
+
+    path = Path(model_path_or_dir)
     if path.is_dir():
         model = _load_from_directory(path, model_name, device)
     elif path.is_file():
         model = _load_from_file(path, model_name, device)
     else:
-        raise FileNotFoundError(f"Model checkpoint not found: {path}")
+        from tb_detection_model.models.train_model import (
+            build_model,
+            is_timm_model,
+        )
 
+        if is_timm_model(path_str):
+            model = build_model(path_str, num_labels=2, pretrained=True)
+        else:
+            raise FileNotFoundError(f"Model checkpoint not found: {path}")
     model.to(device)
     model.eval()
     return model

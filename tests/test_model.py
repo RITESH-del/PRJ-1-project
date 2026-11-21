@@ -7,9 +7,14 @@ import numpy as np
 import pytest
 import torch
 
+from tb_detection_model.models.metadata import get_hf_model_details
 from tb_detection_model.models.predict_model import (
     compute_metrics,
+    is_hf_identifier,
+    load_from_huggingface,
+    load_trained_model,
     predict_image,
+    pull_model_from_huggingface,
 )
 from tb_detection_model.models.train_model import (
     LABEL_TO_ID,
@@ -328,3 +333,133 @@ def test_compute_metrics_sensitivity_and_specificity() -> None:
     assert "specificity" in metrics
     assert np.isclose(metrics["sensitivity"], 1.0)
     assert np.isclose(metrics["specificity"], 0.5)
+
+
+def test_is_hf_identifier() -> None:
+    assert is_hf_identifier("facebook/dinov2-small")
+    assert is_hf_identifier("google/vit-base-patch16-224")
+    assert is_hf_identifier("hf:custom-model")
+    assert not is_hf_identifier("dinov2")
+
+
+def test_load_from_huggingface_mock(monkeypatch: pytest.MonkeyPatch) -> None:
+    mock_called = {}
+
+    class DummyModel(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.classifier = torch.nn.Linear(10, 2)
+
+        def eval(self):
+            mock_called["eval"] = True
+            return self
+
+        def to(self, device):
+            mock_called["device"] = device
+            return self
+
+    def dummy_from_pretrained(repo_id, **kwargs):
+        mock_called["repo_id"] = repo_id
+        mock_called["kwargs"] = kwargs
+        return DummyModel()
+
+    from transformers import AutoModelForImageClassification
+
+    monkeypatch.setattr(
+        AutoModelForImageClassification,
+        "from_pretrained",
+        dummy_from_pretrained,
+    )
+
+    model = load_from_huggingface(
+        "hf:facebook/dinov2-small",
+        device=torch.device("cpu"),
+        token="fake_token",
+        revision="main",
+    )
+    assert isinstance(model, DummyModel)
+    assert mock_called["repo_id"] == "facebook/dinov2-small"
+    assert mock_called["kwargs"]["token"] == "fake_token"
+    assert mock_called["kwargs"]["revision"] == "main"
+    assert mock_called["eval"] is True
+
+
+def test_load_trained_model_routes_to_hf(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    called = []
+
+    def dummy_load_hf(repo_id, **kwargs):
+        called.append(repo_id)
+        return torch.nn.Identity()
+
+    monkeypatch.setattr(
+        "tb_detection_model.models.predict_model.load_from_huggingface",
+        dummy_load_hf,
+    )
+
+    load_trained_model(hf_model="org/custom-model")
+    assert called == ["org/custom-model"]
+
+    load_trained_model("org/another-model")
+    assert called == ["org/custom-model", "org/another-model"]
+
+
+def test_pull_model_from_huggingface_mock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    saved = {}
+
+    class DummyModel:
+        def save_pretrained(self, path):
+            saved["model_path"] = path
+
+    def dummy_from_pretrained(repo_id, **kwargs):
+        return DummyModel()
+
+    from transformers import AutoModelForImageClassification
+
+    monkeypatch.setattr(
+        AutoModelForImageClassification,
+        "from_pretrained",
+        dummy_from_pretrained,
+    )
+
+    out_dir = tmp_path / "pulled_model"
+    res_path = pull_model_from_huggingface("test/tb-model", out_dir)
+    assert res_path == out_dir
+    assert saved["model_path"] == out_dir
+
+
+def test_get_hf_model_details_mock(monkeypatch: pytest.MonkeyPatch) -> None:
+    from datetime import datetime
+
+    class DummyInfo:
+        id = "facebook/dinov2-small"
+        author = "facebook"
+        pipeline_tag = "image-feature-extraction"
+        downloads = 1000
+        likes = 42
+        sha = "abc123sha"
+        last_modified = datetime(2026, 1, 1)
+        tags = ["transformers", "vision"]
+        private = False
+
+    class DummyApi:
+        def __init__(self, token=None):
+            self.token = token
+
+        def model_info(self, repo_id):
+            assert repo_id == "facebook/dinov2-small"
+            return DummyInfo()
+
+    import huggingface_hub
+
+    monkeypatch.setattr(huggingface_hub, "HfApi", DummyApi)
+
+    details = get_hf_model_details("facebook/dinov2-small")
+    assert details["name"] == "facebook/dinov2-small"
+    assert details["author"] == "facebook"
+    assert details["downloads"] == 1000
+    assert details["likes"] == 42
+    assert details["sha"] == "abc123sha"

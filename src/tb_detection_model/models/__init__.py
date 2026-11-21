@@ -5,6 +5,7 @@ from .metadata import (
     format_model_info,
     format_models_table,
     get_benchmark_reference,
+    get_hf_model_details,
     get_model_details,
     list_models,
 )
@@ -14,8 +15,11 @@ from .predict_model import (
     LABEL_TO_ID,
     compute_metrics,
     evaluate_model,
+    is_hf_identifier,
+    load_from_huggingface,
     load_trained_model,
     predict_image,
+    pull_model_from_huggingface,
     save_evaluation_report,
 )
 from .train_model import (
@@ -37,8 +41,11 @@ __all__ = [
     "compute_metrics",
     "evaluate_model",
     "get_device",
+    "is_hf_identifier",
+    "load_from_huggingface",
     "load_trained_model",
     "predict_image",
+    "pull_model_from_huggingface",
     "save_evaluation_report",
     "train_model",
     "train_one_epoch",
@@ -48,6 +55,7 @@ __all__ = [
     "format_model_info",
     "format_models_table",
     "get_benchmark_reference",
+    "get_hf_model_details",
     "get_model_details",
     "list_models",
 ]

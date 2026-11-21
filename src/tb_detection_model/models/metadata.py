@@ -205,20 +205,63 @@ def list_models(
     return summaries
 
 
+def get_hf_model_details(
+    repo_id: str,
+    token: str | None = None,
+) -> dict[str, Any]:
+    """Retrieve metadata for a remote Hugging Face Hub model."""
+    import os
+    from huggingface_hub import HfApi
+
+    clean_repo = repo_id.removeprefix("hf:").strip()
+    auth_token = token or os.environ.get("HF_TOKEN")
+    api = HfApi(token=auth_token)
+    try:
+        info = api.model_info(clean_repo)
+    except Exception as exc:
+        raise RuntimeError(
+            f"Failed to fetch model info for '{clean_repo}' from "
+            f"Hugging Face: {exc}"
+        ) from exc
+
+    tags = list(info.tags or [])
+    return {
+        "name": clean_repo,
+        "source": "Hugging Face Hub",
+        "author": info.author or clean_repo.split("/")[0],
+        "pipeline_tag": info.pipeline_tag or "image-classification",
+        "downloads": getattr(info, "downloads", 0) or 0,
+        "likes": getattr(info, "likes", 0) or 0,
+        "sha": info.sha,
+        "last_modified": (
+            info.last_modified.isoformat() if info.last_modified else None
+        ),
+        "tags": tags[:10],
+        "private": bool(info.private),
+    }
+
+
 def get_model_details(
-    model_identifier: str, models_dir: Path, reports_dir: Path
+    model_identifier: str,
+    models_dir: Path,
+    reports_dir: Path,
+    hf: bool = False,
+    token: str | None = None,
 ) -> dict[str, Any]:
     """Retrieve in-depth configuration, multi-split metrics, and figures."""
-    target_dir = Path(model_identifier)
+    clean_id = model_identifier.removeprefix("hf:").strip()
+    target_dir = Path(clean_id)
     if not target_dir.is_dir():
-        target_dir = models_dir / model_identifier
+        target_dir = models_dir / clean_id
+
+    if hf or ("/" in clean_id and not target_dir.is_dir()):
+        return get_hf_model_details(clean_id, token=token)
 
     if not target_dir.is_dir():
         raise FileNotFoundError(
             f"Model directory '{model_identifier}' not found in "
             f"'{models_dir}'."
         )
-
     summary_test = collect_model_summary(target_dir, reports_dir, "test")
     summary_val = collect_model_summary(target_dir, reports_dir, "val")
 
@@ -435,8 +478,31 @@ def format_models_table(
     return "\n".join(output_lines)
 
 
+def _format_hf_model_info(info: dict[str, Any]) -> str:
+    """Format Hugging Face Hub model details."""
+    lines = [
+        f"Model: {info['name']}",
+        "Source: Hugging Face Hub",
+        f"Author: {info.get('author', 'N/A')}",
+        f"Pipeline Tag: {info.get('pipeline_tag', 'N/A')}",
+        f"Downloads: {info.get('downloads', 0):,}",
+        f"Likes: {info.get('likes', 0):,}",
+        f"Private: {info.get('private', False)}",
+    ]
+    if info.get("sha"):
+        lines.append(f"Commit SHA: {info['sha']}")
+    if info.get("last_modified"):
+        lines.append(f"Last Modified: {info['last_modified']}")
+    tags = info.get("tags", [])
+    if tags:
+        lines.append(f"Tags: {', '.join(tags)}")
+    return "\n".join(lines)
+
+
 def format_model_info(info: dict[str, Any]) -> str:
     """Format single model details into an inspection report card."""
+    if info.get("source") == "Hugging Face Hub":
+        return _format_hf_model_info(info)
     lines = [
         f"Model: {info['name']}",
         f"Path: {info['path']}",

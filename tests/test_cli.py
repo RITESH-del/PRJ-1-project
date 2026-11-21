@@ -414,3 +414,143 @@ def test_model_list_custom_temp_dir(tmp_path):
     assert data[0]["name"] == "mock_vit"
     assert data[0]["resolution"] == "224x224"
     assert data[0]["checkpoint_count"] == 1
+
+
+def test_cli_hf_options_help():
+    res_pred = runner.invoke(app, ["model", "predict", "--help"])
+    assert res_pred.exit_code == 0
+    assert "--hf-model" in res_pred.stdout
+    assert "--hf-token" in res_pred.stdout
+    assert "--revision" in res_pred.stdout
+
+    res_eval = runner.invoke(app, ["model", "evaluate", "--help"])
+    assert res_eval.exit_code == 0
+    assert "--hf-model" in res_eval.stdout
+    assert "--hf-token" in res_eval.stdout
+    assert "--revision" in res_eval.stdout
+
+    res_pull = runner.invoke(app, ["model", "pull", "--help"])
+    assert res_pull.exit_code == 0
+    assert "Hugging Face" in res_pull.stdout
+
+    res_info = runner.invoke(app, ["model", "info", "--help"])
+    assert res_info.exit_code == 0
+    assert "--hf" in res_info.stdout
+
+
+def test_cli_pull_model_command(tmp_path, monkeypatch):
+    pulled = {}
+
+    def dummy_pull(repo_id, output_dir, token=None, revision=None):
+        pulled["repo_id"] = repo_id
+        pulled["output_dir"] = output_dir
+        return output_dir
+
+    monkeypatch.setattr(
+        "src.tb_detection_model.cli.pull_model_from_huggingface",
+        dummy_pull,
+    )
+
+    out_dir = tmp_path / "custom_hf_model"
+    res = runner.invoke(
+        app,
+        [
+            "model",
+            "pull",
+            "facebook/dinov2-small",
+            "--output-dir",
+            str(out_dir),
+        ],
+    )
+    assert res.exit_code == 0, res.stdout
+    assert "Successfully pulled model" in res.stdout
+    assert pulled["repo_id"] == "facebook/dinov2-small"
+    assert pulled["output_dir"] == out_dir
+
+
+def test_cli_predict_with_hf_model(tmp_path, monkeypatch):
+    img_path = tmp_path / "sample.png"
+    img_path.write_bytes(_png_bytes(128))
+
+    called = {}
+
+    def dummy_load_trained(
+        model_path_or_dir=None,
+        device=None,
+        hf_model=None,
+        hf_token=None,
+        revision=None,
+    ):
+        called["hf_model"] = hf_model
+        return "mock_model"
+
+    def dummy_predict(model, image, device=None, dual_representation=True):
+        return {
+            "label": "Normal",
+            "probability": 0.95,
+            "probabilities": {"Normal": 0.95, "TB": 0.05},
+        }
+
+    monkeypatch.setattr(
+        "src.tb_detection_model.cli.load_trained_model",
+        dummy_load_trained,
+    )
+    monkeypatch.setattr(
+        "src.tb_detection_model.cli.predict_image",
+        dummy_predict,
+    )
+
+    res = runner.invoke(
+        app,
+        [
+            "model",
+            "predict",
+            "--image",
+            str(img_path),
+            "--hf-model",
+            "facebook/dinov2-small",
+            "--json",
+        ],
+    )
+    assert res.exit_code == 0, res.stdout
+    assert called["hf_model"] == "facebook/dinov2-small"
+    pred = json.loads(res.stdout)
+    assert pred["label"] == "Normal"
+    assert pred["probability"] == 0.95
+
+
+def test_cli_info_hf_model(monkeypatch):
+    def dummy_get_details(
+        identifier, models_dir, reports_dir, hf=False, token=None
+    ):
+        return {
+            "name": identifier,
+            "source": "Hugging Face Hub",
+            "author": "facebook",
+            "pipeline_tag": "image-feature-extraction",
+            "downloads": 50000,
+            "likes": 120,
+            "private": False,
+            "tags": ["dinov2", "vision"],
+        }
+
+    monkeypatch.setattr(
+        "src.tb_detection_model.cli.get_model_details",
+        dummy_get_details,
+    )
+
+    res = runner.invoke(
+        app,
+        [
+            "model",
+            "info",
+            "facebook/dinov2-small",
+            "--hf",
+            "--json",
+        ],
+    )
+    assert res.exit_code == 0, res.stdout
+    data = json.loads(res.stdout)
+    assert data["source"] == "Hugging Face Hub"
+    assert data["name"] == "facebook/dinov2-small"
+    assert data["author"] == "facebook"

@@ -1,4 +1,9 @@
-# Repository Guidelines
+# Repository Guidelines & Mandatory Agent Protocol
+
+> [!IMPORTANT]
+> **MANDATORY CONTEXT PROTOCOL**: Before initiating, executing, or resuming ANY work, the Orchestrator (`tb-orchestrator`), all specialized agents (`tb-architect`, `tb-data-eng`, `tb-ml-eng`, `tb-eval-xai`, `tb-qa-eng`, `tb-doc-eng`, `tb-researcher`, `tb-clinical-lead`, `tb-domain-adapt`, `tb-seg-specialist`, `tb-biostat`), and the independent Judge (`tb-judge`) MUST read and strictly adhere to [CONTEXT.md](file:///home/dgx-s-bmu-soet-240609/projects/TB_Detection_Model/CONTEXT.md).
+>
+> **ORCHESTRATOR PROPAGATION MANDATE**: The Chief Orchestrator MUST explicitly propagate the mandatory principles, generalization targets (>=90% across unseen-hospital metrics), scientific integrity standards, data handling constraints, and experimental rules in `CONTEXT.md` to every newly spawned, restarted, or prompted agent.
 
 ## Project Overview
 
@@ -137,6 +142,7 @@ tb-detection-model repl             interactive shell with autocompletion
 tb-detection-model status           system and dataset diagnostics
 tb-detection-model wizard           guided step-by-step workflow wizard
 tb-detection-model data build       recommended raw-ZIP-to-PNG workflow
+tb-detection-model data build-hospitals build independent hospital datasets
 tb-detection-model data validate    explicit failure: validator is incomplete
 tb-detection-model data extract     legacy extraction compatibility command
 tb-detection-model data interim     legacy sampling compatibility command
@@ -150,6 +156,8 @@ tb-detection-model model pull       download and save model from Hugging Face
 tb-detection-model model list       list trained models and benchmarks
 tb-detection-model model info       inspect detailed metadata for a model
 tb-detection-model model benchmark  display reference model benchmarks
+tb-detection-model dashboard        build self-contained HTML results dashboard
+                                    (--serve to open on localhost)
 Model commands support `--config` and CLI overrides. When running in cluster
 environments with GPU worker nodes, `--k8s-gpu` schedules the training job on
 the worker node with dedicated NVIDIA MIG GPU resources.

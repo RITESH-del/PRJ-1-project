@@ -26,3 +26,15 @@ The core mission is to establish a modular, robust, reproducible, and verifiable
 3. **Immutability of Raw Data:** `data/raw/` is read-only. Generated processed data must never be committed to git.
 4. **Environment & Tooling:** Python-first, managed exclusively via `uv` and the project `.venv`.
 5. **Class Conventions:** Preserve exact directory and label names: `TB` and `Normal`.
+
+## 5. Specialist Agent Organization
+
+| Agent | Roster Name | Primary Responsibility | Herdr Location |
+| :--- | :--- | :--- | :--- |
+| **Software Architect** | `tb-architect` | Repository audit, architecture, packaging, and refactoring strategy | `w19:p3` (Tab: Architecture-and-Data) |
+| **Data Engineer** | `tb-data-eng` | Dataset integrity, preprocessing, patient-level splitting, and validation | `w19:p4` (Tab: Architecture-and-Data) |
+| **ML Engineer** | `tb-ml-eng` | DINOv2, DenseNet121, training loops, inference, and reproducibility | `w19:p5` (Tab: Modeling-and-Evaluation) |
+| **Evaluation & XAI Specialist** | `tb-eval-xai` | Clinical metrics, leakage checks, Grad-CAM, LIME, and SHAP | `w19:p6` (Tab: Modeling-and-Evaluation) |
+| **Research Specialist** | `tb-researcher` | SOTA literature, vision architectures, domain adaptation, and clinical TPP benchmarks | `w19:p9` (Tab: Research-and-Clinical) |
+| **QA Engineer** | `tb-qa-eng` | Pytest suite, regression testing, code quality, and verification | `w19:p7` (Tab: QA-and-Documentation) |
+| **Documentation Engineer** | `tb-doc-eng` | README, AGENTS.md, architecture documentation, and developer experience | `w19:p8` (Tab: QA-and-Documentation) |

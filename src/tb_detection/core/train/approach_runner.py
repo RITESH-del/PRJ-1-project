@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 import logging
+import os
 import platform
 import subprocess
 import sys
@@ -57,6 +58,26 @@ from tb_detection.core.transforms.pipeline import (
 )
 
 LOGGER = logging.getLogger(__name__)
+_IMAGE_CACHE: dict[tuple[str, int, int], np.ndarray] = {}
+
+
+def _get_cached_resized_image(
+    path: Path, target_size: tuple[int, int]
+) -> np.ndarray:
+    real = os.path.realpath(path)
+    key = (real, target_size[0], target_size[1])
+    cached = _IMAGE_CACHE.get(key)
+    if cached is not None:
+        return cached
+    img = cv2.imread(real, cv2.IMREAD_GRAYSCALE)
+    if img is None:
+        img = np.zeros(target_size, dtype=np.uint8)
+    if img.shape[:2] != target_size:
+        img = resize_with_padding(img, target_size)
+    if len(_IMAGE_CACHE) >= 9000:
+        _IMAGE_CACHE.clear()
+    _IMAGE_CACHE[key] = img
+    return img
 
 
 @dataclass
@@ -232,13 +253,9 @@ class ManifestSplitDataset(Dataset[tuple[torch.Tensor, int, int, str]]):
 
     def __getitem__(self, idx: int) -> tuple[torch.Tensor, int, int, str]:
         row = self.rows[idx]
-        img = cv2.imread(
-            str(self.processed_dir / row["filename"]), cv2.IMREAD_GRAYSCALE
-        )
-        if img is None:
-            img = np.zeros(self.target_size, dtype=np.uint8)
-        if img.shape[:2] != self.target_size:
-            img = resize_with_padding(img, self.target_size)
+        img = _get_cached_resized_image(
+            self.processed_dir / row["filename"], self.target_size
+        ).copy()
 
         if self.domain_technique == "intensity_std":
             img = _apply_intensity_standardization(img)
@@ -549,7 +566,7 @@ def _build_datasets_and_loaders(
     sampler = _make_sampler(
         train_ds, source_balanced=cfg.source_balanced_sampling
     )
-    nw = max(0, int(cfg.num_workers))
+    nw = 0 if len(manifest_rows) <= 8500 else max(0, int(cfg.num_workers))
     train_loader = DataLoader(
         train_ds,
         batch_size=cfg.batch_size,
@@ -561,7 +578,7 @@ def _build_datasets_and_loaders(
         generator=make_generator(cfg.seed),
         pin_memory=(device.type == "cuda"),
     )
-    vnw = min(2, nw)
+    vnw = 0 if nw == 0 else min(2, nw)
     val_loader = DataLoader(
         val_ds,
         batch_size=cfg.batch_size,

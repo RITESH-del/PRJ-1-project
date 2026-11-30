@@ -447,11 +447,24 @@ def dashboard_build(
         Path,
         typer.Option("--results-dir", help="Results root directory."),
     ] = Path("results"),
+    dashboard_dir: Annotated[
+        Path,
+        typer.Option("--dashboard-dir", help="Static dashboard folder."),
+    ] = Path("dashboard"),
+    export_html: Annotated[
+        Path,
+        typer.Option("--export-html", help="Single-file offline HTML export."),
+    ] = Path("results/dashboard_export.html"),
 ) -> None:
-    """Scan results/ and regenerate ``results_index.json``."""
-    from tb_detection.core.tracking.registry import build_results_index
+    """Scan results/, regenerate ``results_index.json``, and export HTML."""
+    from tb_detection.core.tracking.registry import (
+        build_results_index,
+        export_static_dashboard_html,
+    )
 
     idx = build_results_index(results_dir)
+    if (dashboard_dir / "index.html").is_file():
+        export_static_dashboard_html(dashboard_dir, idx, export_html)
     typer.echo(
         f"Indexed {len(idx['runs'])} valid run(s), "
         f"{len(idx['errors'])} error(s)."
@@ -460,20 +473,37 @@ def dashboard_build(
 
 @dashboard_app.command("serve")
 def dashboard_serve(
-    report_dir: Annotated[
+    dashboard_dir: Annotated[
         Path,
-        typer.Option("--report-dir", help="Reports directory."),
-    ] = Path("reports"),
+        typer.Option("--dashboard-dir", help="Static dashboard directory."),
+    ] = Path("dashboard"),
+    results_dir: Annotated[
+        Path,
+        typer.Option("--results-dir", help="Results directory."),
+    ] = Path("results"),
     port: Annotated[
         int,
         typer.Option("--port", help="HTTP port."),
     ] = 8501,
 ) -> None:
-    """Build and serve static dashboard HTML."""
-    from tb_detection_model.dashboard import build_dashboard, serve_dashboard
+    """Build index and serve the offline static dashboard over HTTP."""
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-    out = build_dashboard(report_dir=report_dir)
-    serve_dashboard(out, port=port)
+    from tb_detection.core.tracking.registry import build_results_index
+
+    build_results_index(results_dir)
+
+    class _Handler(SimpleHTTPRequestHandler):
+        def translate_path(self, path: str) -> str:
+            if path.startswith("/results/"):
+                rel = path.removeprefix("/results/").split("?")[0]
+                return str((results_dir.resolve() / rel))
+            clean = path.split("?")[0].lstrip("/") or "index.html"
+            return str((dashboard_dir.resolve() / clean))
+
+    server = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
+    typer.echo(f"Serving TB dashboard at http://127.0.0.1:{port}/")
+    server.serve_forever()
 
 
 @queue_app.command("submit")

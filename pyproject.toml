@@ -12,7 +12,9 @@ dependencies = [
     "jupyterlab>=4.6.4",
     "matplotlib>=3.11.2",
     "numpy>=2.0",
+    "open-clip-torch>=4.2.2",
     "opencv-python-headless>=4.10",
+    "optuna>=5.1.0",
     "pandas>=3.1.2",
     "pyarrow>=26.0.1",
     "pydicom>=3.0.2",
@@ -24,6 +26,7 @@ dependencies = [
     "torchxrayvision>=1.5.7",
     "transformers>=5.19.0",
     "typer>=0.15",
+    "xgboost>=3.4.1",
 ]
 
 [project.scripts]

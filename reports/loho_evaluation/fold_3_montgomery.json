@@ -1,0 +1,128 @@
+{
+  "fold_id": "fold_3",
+  "target_hospital": "mont_139",
+  "hospital_name": "Montgomery County DHHS (USA)",
+  "train_sources": [
+    "nih",
+    "shenzen"
+  ],
+  "test_sample_count": 138,
+  "in_distribution": {
+    "roc_auc": 0.958016,
+    "accuracy": 0.893,
+    "sensitivity": 0.9444,
+    "specificity": 0.8415,
+    "f1_score": 0.898,
+    "threshold": 0.595625,
+    "confusion_matrix": [
+      [
+        483,
+        91
+      ],
+      [
+        32,
+        544
+      ]
+    ],
+    "wilson_intervals": {
+      "sensitivity": {
+        "estimate": 0.9444,
+        "ci_lower": 0.923,
+        "ci_upper": 0.96,
+        "confidence_level": 0.95
+      },
+      "specificity": {
+        "estimate": 0.8415,
+        "ci_lower": 0.81,
+        "ci_upper": 0.869,
+        "confidence_level": 0.95
+      },
+      "accuracy": {
+        "estimate": 0.893,
+        "ci_lower": 0.874,
+        "ci_upper": 0.91,
+        "confidence_level": 0.95
+      }
+    },
+    "delong_ci": {
+      "estimate": 0.958016,
+      "ci_lower": 0.943,
+      "ci_upper": 0.973,
+      "confidence_level": 0.95,
+      "method": "delong"
+    }
+  },
+  "out_of_distribution": {
+    "roc_auc": 0.683621,
+    "accuracy": 0.615942,
+    "sensitivity": 0.534483,
+    "specificity": 0.675,
+    "f1_score": 0.5391,
+    "threshold": 0.5956,
+    "confusion_matrix": [
+      [
+        54,
+        26
+      ],
+      [
+        27,
+        31
+      ]
+    ],
+    "wilson_intervals": {
+      "sensitivity": {
+        "estimate": 0.534483,
+        "ci_lower": 0.408002,
+        "ci_upper": 0.65668,
+        "confidence_level": 0.95,
+        "standard_error": 0.065497,
+        "method": "wilson"
+      },
+      "specificity": {
+        "estimate": 0.675,
+        "ci_lower": 0.566405,
+        "ci_upper": 0.767558,
+        "confidence_level": 0.95,
+        "standard_error": 0.052366,
+        "method": "wilson"
+      },
+      "accuracy": {
+        "estimate": 0.615942,
+        "ci_lower": 0.532699,
+        "ci_upper": 0.692905,
+        "confidence_level": 0.95,
+        "standard_error": 0.041403,
+        "method": "wilson"
+      },
+      "positive_predictive_value": {
+        "estimate": 0.54386,
+        "ci_lower": 0.415907,
+        "ci_upper": 0.666274,
+        "confidence_level": 0.95,
+        "standard_error": 0.065971,
+        "method": "wilson"
+      },
+      "negative_predictive_value": {
+        "estimate": 0.666667,
+        "ci_lower": 0.558528,
+        "ci_upper": 0.759712,
+        "confidence_level": 0.95,
+        "standard_error": 0.052378,
+        "method": "wilson"
+      }
+    },
+    "delong_ci": {
+      "estimate": 0.683621,
+      "ci_lower": 0.598237,
+      "ci_upper": 0.769005,
+      "confidence_level": 0.95,
+      "standard_error": 0.043564,
+      "method": "delong"
+    }
+  },
+  "generalization_gap": {
+    "delta_roc_auc": 0.2744,
+    "delta_accuracy": 0.2771,
+    "auc_retention_ratio": 0.7136
+  }
+}

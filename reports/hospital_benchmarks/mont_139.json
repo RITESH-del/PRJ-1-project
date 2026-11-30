@@ -1,0 +1,158 @@
+{
+  "hospital_id": "mont_139",
+  "hospital_name": "Montgomery County DHHS (USA)",
+  "sample_count": 18,
+  "normal_count": 11,
+  "tb_count": 7,
+  "roc_auc": 0.8571428571428571,
+  "default_operating_point": {
+    "threshold": 0.59,
+    "accuracy": 0.8333333333333334,
+    "sensitivity": 0.7142857142857143,
+    "specificity": 0.9090909090909091,
+    "precision": 0.8333333333333334,
+    "f1_score": 0.7692307692307693,
+    "false_positives": 1,
+    "false_negatives": 2,
+    "false_positive_rate": 0.09090909090909091,
+    "false_negative_rate": 0.2857142857142857,
+    "who_tpp_compliant": false,
+    "wilson_intervals": {
+      "sensitivity": {
+        "estimate": 0.714286,
+        "ci_lower": 0.358934,
+        "ci_upper": 0.917781,
+        "confidence_level": 0.95,
+        "standard_error": 0.170747,
+        "method": "wilson"
+      },
+      "specificity": {
+        "estimate": 0.909091,
+        "ci_lower": 0.622642,
+        "ci_upper": 0.983768,
+        "confidence_level": 0.95,
+        "standard_error": 0.086678,
+        "method": "wilson"
+      },
+      "accuracy": {
+        "estimate": 0.833333,
+        "ci_lower": 0.60778,
+        "ci_upper": 0.941634,
+        "confidence_level": 0.95,
+        "standard_error": 0.087841,
+        "method": "wilson"
+      },
+      "positive_predictive_value": {
+        "estimate": 0.833333,
+        "ci_lower": 0.436497,
+        "ci_upper": 0.969947,
+        "confidence_level": 0.95,
+        "standard_error": 0.152145,
+        "method": "wilson"
+      },
+      "negative_predictive_value": {
+        "estimate": 0.833333,
+        "ci_lower": 0.551969,
+        "ci_upper": 0.953035,
+        "confidence_level": 0.95,
+        "standard_error": 0.107583,
+        "method": "wilson"
+      }
+    }
+  },
+  "optimal_operating_point": {
+    "threshold": 0.585,
+    "accuracy": 0.8333333333333334,
+    "sensitivity": 0.7142857142857143,
+    "specificity": 0.9090909090909091,
+    "precision": 0.8333333333333334,
+    "f1_score": 0.7692307692307693,
+    "false_positives": 1,
+    "false_negatives": 2,
+    "false_positive_rate": 0.09090909090909091,
+    "false_negative_rate": 0.2857142857142857,
+    "who_tpp_compliant": false,
+    "wilson_intervals": {
+      "sensitivity": {
+        "estimate": 0.714286,
+        "ci_lower": 0.358934,
+        "ci_upper": 0.917781,
+        "confidence_level": 0.95,
+        "standard_error": 0.170747,
+        "method": "wilson"
+      },
+      "specificity": {
+        "estimate": 0.909091,
+        "ci_lower": 0.622642,
+        "ci_upper": 0.983768,
+        "confidence_level": 0.95,
+        "standard_error": 0.086678,
+        "method": "wilson"
+      },
+      "accuracy": {
+        "estimate": 0.833333,
+        "ci_lower": 0.60778,
+        "ci_upper": 0.941634,
+        "confidence_level": 0.95,
+        "standard_error": 0.087841,
+        "method": "wilson"
+      },
+      "positive_predictive_value": {
+        "estimate": 0.833333,
+        "ci_lower": 0.436497,
+        "ci_upper": 0.969947,
+        "confidence_level": 0.95,
+        "standard_error": 0.152145,
+        "method": "wilson"
+      },
+      "negative_predictive_value": {
+        "estimate": 0.833333,
+        "ci_lower": 0.551969,
+        "ci_upper": 0.953035,
+        "confidence_level": 0.95,
+        "standard_error": 0.107583,
+        "method": "wilson"
+      }
+    }
+  },
+  "confusion_matrix": [
+    [
+      10,
+      1
+    ],
+    [
+      2,
+      5
+    ]
+  ],
+  "top_false_negatives": [
+    {
+      "filename": "MCUCXR_0383_1.png",
+      "true_label": "TB",
+      "predicted_probability": 0.22356,
+      "error_margin": 0.36644
+    },
+    {
+      "filename": "MCUCXR_0182_1.png",
+      "true_label": "TB",
+      "predicted_probability": 0.40962,
+      "error_margin": 0.18038
+    }
+  ],
+  "top_false_positives": [
+    {
+      "filename": "MCUCXR_0055_0.png",
+      "true_label": "Normal",
+      "predicted_probability": 0.70305,
+      "error_margin": 0.11305
+    }
+  ],
+  "delong_ci": {
+    "estimate": 0.857143,
+    "ci_lower": 0.668599,
+    "ci_upper": 1.0,
+    "confidence_level": 0.95,
+    "standard_error": 0.096197,
+    "method": "delong"
+  }
+}

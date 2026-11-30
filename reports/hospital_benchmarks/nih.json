@@ -1,0 +1,138 @@
+{
+  "hospital_id": "nih",
+  "hospital_name": "NIH Clinical Center (USA)",
+  "sample_count": 1036,
+  "normal_count": 523,
+  "tb_count": 513,
+  "roc_auc": 1.0,
+  "default_operating_point": {
+    "threshold": 0.59,
+    "accuracy": 1.0,
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "precision": 1.0,
+    "f1_score": 1.0,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0,
+    "who_tpp_compliant": true,
+    "wilson_intervals": {
+      "sensitivity": {
+        "estimate": 1.0,
+        "ci_lower": 0.992567,
+        "ci_upper": 1.0,
+        "confidence_level": 0.95,
+        "standard_error": 0.0,
+        "method": "wilson"
+      },
+      "specificity": {
+        "estimate": 1.0,
+        "ci_lower": 0.992709,
+        "ci_upper": 1.0,
+        "confidence_level": 0.95,
+        "standard_error": 0.0,
+        "method": "wilson"
+      },
+      "accuracy": {
+        "estimate": 1.0,
+        "ci_lower": 0.996306,
+        "ci_upper": 1.0,
+        "confidence_level": 0.95,
+        "standard_error": 0.0,
+        "method": "wilson"
+      },
+      "positive_predictive_value": {
+        "estimate": 1.0,
+        "ci_lower": 0.992567,
+        "ci_upper": 1.0,
+        "confidence_level": 0.95,
+        "standard_error": 0.0,
+        "method": "wilson"
+      },
+      "negative_predictive_value": {
+        "estimate": 1.0,
+        "ci_lower": 0.992709,
+        "ci_upper": 1.0,
+        "confidence_level": 0.95,
+        "standard_error": 0.0,
+        "method": "wilson"
+      }
+    }
+  },
+  "optimal_operating_point": {
+    "threshold": 0.59,
+    "accuracy": 1.0,
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "precision": 1.0,
+    "f1_score": 1.0,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0,
+    "who_tpp_compliant": true,
+    "wilson_intervals": {
+      "sensitivity": {
+        "estimate": 1.0,
+        "ci_lower": 0.992567,
+        "ci_upper": 1.0,
+        "confidence_level": 0.95,
+        "standard_error": 0.0,
+        "method": "wilson"
+      },
+      "specificity": {
+        "estimate": 1.0,
+        "ci_lower": 0.992709,
+        "ci_upper": 1.0,
+        "confidence_level": 0.95,
+        "standard_error": 0.0,
+        "method": "wilson"
+      },
+      "accuracy": {
+        "estimate": 1.0,
+        "ci_lower": 0.996306,
+        "ci_upper": 1.0,
+        "confidence_level": 0.95,
+        "standard_error": 0.0,
+        "method": "wilson"
+      },
+      "positive_predictive_value": {
+        "estimate": 1.0,
+        "ci_lower": 0.992567,
+        "ci_upper": 1.0,
+        "confidence_level": 0.95,
+        "standard_error": 0.0,
+        "method": "wilson"
+      },
+      "negative_predictive_value": {
+        "estimate": 1.0,
+        "ci_lower": 0.992709,
+        "ci_upper": 1.0,
+        "confidence_level": 0.95,
+        "standard_error": 0.0,
+        "method": "wilson"
+      }
+    }
+  },
+  "confusion_matrix": [
+    [
+      523,
+      0
+    ],
+    [
+      0,
+      513
+    ]
+  ],
+  "top_false_negatives": [],
+  "top_false_positives": [],
+  "delong_ci": {
+    "estimate": 1.0,
+    "ci_lower": 1.0,
+    "ci_upper": 1.0,
+    "confidence_level": 0.95,
+    "standard_error": 0.0,
+    "method": "delong"
+  }
+}

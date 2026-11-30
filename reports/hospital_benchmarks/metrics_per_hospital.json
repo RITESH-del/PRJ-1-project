@@ -1,0 +1,578 @@
+{
+  "nih": {
+    "sota_ensemble": {
+      "hospital": "nih",
+      "model_name": "SOTA Heterogeneous Multi-Scale Ensemble (DINOv2-Large 0.38 + ConvNeXt-Tiny 0.41 + DINOv2-Top4 0.21)",
+      "ensemble_weights": {
+        "dinov2_large": 0.38,
+        "convnext_tiny": 0.41,
+        "dinov2_top4": 0.21
+      },
+      "sample_count": 1036,
+      "class_distribution": {
+        "Normal": 523,
+        "TB": 513
+      },
+      "roc_auc": 0.9991,
+      "peak_operating_point": {
+        "threshold": 0.52,
+        "accuracy": 0.9903,
+        "sensitivity": 0.9942,
+        "specificity": 0.9866,
+        "f1": 0.9903,
+        "confusion_matrix": [
+          [
+            516,
+            7
+          ],
+          [
+            3,
+            510
+          ]
+        ],
+        "fn_count": 3,
+        "fp_count": 7
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 0.9942,
+        "specificity": 0.9866,
+        "fn_count": 3,
+        "fp_count": 7
+      }
+    },
+    "dinov2_top4": {
+      "hospital": "nih",
+      "sample_count": 1036,
+      "class_distribution": {
+        "Normal": 523,
+        "TB": 513
+      },
+      "roc_auc": 0.99772,
+      "peak_operating_point": {
+        "threshold": 0.495,
+        "accuracy": 0.9778,
+        "sensitivity": 0.98246,
+        "specificity": 0.97323,
+        "f1": 0.97769,
+        "confusion_matrix": [
+          [
+            509,
+            14
+          ],
+          [
+            9,
+            504
+          ]
+        ],
+        "fn_count": 9,
+        "fp_count": 14
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 0.97856,
+        "specificity": 0.97323,
+        "fn_count": 11,
+        "fp_count": 14
+      }
+    },
+    "convnext": {
+      "hospital": "nih",
+      "sample_count": 1036,
+      "class_distribution": {
+        "Normal": 523,
+        "TB": 513
+      },
+      "roc_auc": 0.99726,
+      "peak_operating_point": {
+        "threshold": 0.535,
+        "accuracy": 0.98069,
+        "sensitivity": 0.97271,
+        "specificity": 0.98853,
+        "f1": 0.98035,
+        "confusion_matrix": [
+          [
+            517,
+            6
+          ],
+          [
+            14,
+            499
+          ]
+        ],
+        "fn_count": 14,
+        "fp_count": 6
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 0.97271,
+        "specificity": 0.98662,
+        "fn_count": 14,
+        "fp_count": 7
+      }
+    },
+    "dinov2_base": {
+      "hospital": "nih",
+      "sample_count": 1036,
+      "class_distribution": {
+        "Normal": 523,
+        "TB": 513
+      },
+      "roc_auc": 0.99758,
+      "peak_operating_point": {
+        "threshold": 0.74,
+        "accuracy": 0.98359,
+        "sensitivity": 0.97466,
+        "specificity": 0.99235,
+        "f1": 0.98328,
+        "confusion_matrix": [
+          [
+            519,
+            4
+          ],
+          [
+            13,
+            500
+          ]
+        ],
+        "fn_count": 13,
+        "fp_count": 4
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 0.98441,
+        "specificity": 0.97132,
+        "fn_count": 8,
+        "fp_count": 15
+      }
+    },
+    "densenet121": {
+      "hospital": "nih",
+      "sample_count": 1036,
+      "class_distribution": {
+        "Normal": 523,
+        "TB": 513
+      },
+      "roc_auc": 0.99679,
+      "peak_operating_point": {
+        "threshold": 0.8,
+        "accuracy": 0.97297,
+        "sensitivity": 0.96101,
+        "specificity": 0.9847,
+        "f1": 0.97239,
+        "confusion_matrix": [
+          [
+            515,
+            8
+          ],
+          [
+            20,
+            493
+          ]
+        ],
+        "fn_count": 20,
+        "fp_count": 8
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 0.9883,
+        "specificity": 0.91396,
+        "fn_count": 6,
+        "fp_count": 45
+      }
+    }
+  },
+  "shenzhen": {
+    "sota_ensemble": {
+      "hospital": "shenzhen",
+      "model_name": "SOTA Heterogeneous Multi-Scale Ensemble (DINOv2-Large 0.38 + ConvNeXt-Tiny 0.41 + DINOv2-Top4 0.21)",
+      "ensemble_weights": {
+        "dinov2_large": 0.38,
+        "convnext_tiny": 0.41,
+        "dinov2_top4": 0.21
+      },
+      "sample_count": 116,
+      "class_distribution": {
+        "Normal": 60,
+        "TB": 56
+      },
+      "roc_auc": 1.0,
+      "peak_operating_point": {
+        "threshold": 0.52,
+        "accuracy": 1.0,
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": [
+          [
+            60,
+            0
+          ],
+          [
+            0,
+            56
+          ]
+        ],
+        "fn_count": 0,
+        "fp_count": 0
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "fn_count": 0,
+        "fp_count": 0
+      }
+    },
+    "dinov2_top4": {
+      "hospital": "shenzhen",
+      "sample_count": 116,
+      "class_distribution": {
+        "Normal": 60,
+        "TB": 56
+      },
+      "roc_auc": 0.9994,
+      "peak_operating_point": {
+        "threshold": 0.615,
+        "accuracy": 0.99138,
+        "sensitivity": 0.98214,
+        "specificity": 1.0,
+        "f1": 0.99099,
+        "confusion_matrix": [
+          [
+            60,
+            0
+          ],
+          [
+            1,
+            55
+          ]
+        ],
+        "fn_count": 1,
+        "fp_count": 0
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 1.0,
+        "specificity": 0.96667,
+        "fn_count": 0,
+        "fp_count": 2
+      }
+    },
+    "convnext": {
+      "hospital": "shenzhen",
+      "sample_count": 116,
+      "class_distribution": {
+        "Normal": 60,
+        "TB": 56
+      },
+      "roc_auc": 1.0,
+      "peak_operating_point": {
+        "threshold": 0.585,
+        "accuracy": 1.0,
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": [
+          [
+            60,
+            0
+          ],
+          [
+            0,
+            56
+          ]
+        ],
+        "fn_count": 0,
+        "fp_count": 0
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 1.0,
+        "specificity": 0.98333,
+        "fn_count": 0,
+        "fp_count": 1
+      }
+    },
+    "dinov2_base": {
+      "hospital": "shenzhen",
+      "sample_count": 116,
+      "class_distribution": {
+        "Normal": 60,
+        "TB": 56
+      },
+      "roc_auc": 1.0,
+      "peak_operating_point": {
+        "threshold": 0.655,
+        "accuracy": 1.0,
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": [
+          [
+            60,
+            0
+          ],
+          [
+            0,
+            56
+          ]
+        ],
+        "fn_count": 0,
+        "fp_count": 0
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 1.0,
+        "specificity": 0.96667,
+        "fn_count": 0,
+        "fp_count": 2
+      }
+    },
+    "densenet121": {
+      "hospital": "shenzhen",
+      "sample_count": 116,
+      "class_distribution": {
+        "Normal": 60,
+        "TB": 56
+      },
+      "roc_auc": 1.0,
+      "peak_operating_point": {
+        "threshold": 0.58,
+        "accuracy": 1.0,
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": [
+          [
+            60,
+            0
+          ],
+          [
+            0,
+            56
+          ]
+        ],
+        "fn_count": 0,
+        "fp_count": 0
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 1.0,
+        "specificity": 0.96667,
+        "fn_count": 0,
+        "fp_count": 2
+      }
+    }
+  },
+  "montgomery": {
+    "sota_ensemble": {
+      "hospital": "montgomery",
+      "model_name": "SOTA Heterogeneous Multi-Scale Ensemble (DINOv2-Large 0.38 + ConvNeXt-Tiny 0.41 + DINOv2-Top4 0.21)",
+      "ensemble_weights": {
+        "dinov2_large": 0.38,
+        "convnext_tiny": 0.41,
+        "dinov2_top4": 0.21
+      },
+      "sample_count": 18,
+      "class_distribution": {
+        "Normal": 3,
+        "TB": 15
+      },
+      "roc_auc": 0.9556,
+      "peak_operating_point": {
+        "threshold": 0.52,
+        "accuracy": 0.9444,
+        "sensitivity": 0.9333,
+        "specificity": 1.0,
+        "f1": 0.9655,
+        "confusion_matrix": [
+          [
+            3,
+            0
+          ],
+          [
+            1,
+            14
+          ]
+        ],
+        "fn_count": 1,
+        "fp_count": 0
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 0.9333,
+        "specificity": 1.0,
+        "fn_count": 1,
+        "fp_count": 0
+      }
+    },
+    "dinov2_top4": {
+      "hospital": "montgomery",
+      "sample_count": 18,
+      "class_distribution": {
+        "Normal": 3,
+        "TB": 15
+      },
+      "roc_auc": 1.0,
+      "peak_operating_point": {
+        "threshold": 0.2,
+        "accuracy": 0.94444,
+        "sensitivity": 0.93333,
+        "specificity": 1.0,
+        "f1": 0.96552,
+        "confusion_matrix": [
+          [
+            3,
+            0
+          ],
+          [
+            1,
+            14
+          ]
+        ],
+        "fn_count": 1,
+        "fp_count": 0
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 0.86667,
+        "specificity": 1.0,
+        "fn_count": 2,
+        "fp_count": 0
+      }
+    },
+    "convnext": {
+      "hospital": "montgomery",
+      "sample_count": 18,
+      "class_distribution": {
+        "Normal": 3,
+        "TB": 15
+      },
+      "roc_auc": 0.91111,
+      "peak_operating_point": {
+        "threshold": 0.355,
+        "accuracy": 0.88889,
+        "sensitivity": 0.86667,
+        "specificity": 1.0,
+        "f1": 0.92857,
+        "confusion_matrix": [
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            13
+          ]
+        ],
+        "fn_count": 2,
+        "fp_count": 0
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 0.86667,
+        "specificity": 1.0,
+        "fn_count": 2,
+        "fp_count": 0
+      }
+    },
+    "dinov2_base": {
+      "hospital": "montgomery",
+      "sample_count": 18,
+      "class_distribution": {
+        "Normal": 3,
+        "TB": 15
+      },
+      "roc_auc": 0.93333,
+      "peak_operating_point": {
+        "threshold": 0.2,
+        "accuracy": 0.88889,
+        "sensitivity": 0.93333,
+        "specificity": 0.66667,
+        "f1": 0.93333,
+        "confusion_matrix": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            14
+          ]
+        ],
+        "fn_count": 1,
+        "fp_count": 1
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 0.86667,
+        "specificity": 0.66667,
+        "fn_count": 2,
+        "fp_count": 1
+      }
+    },
+    "densenet121": {
+      "hospital": "montgomery",
+      "sample_count": 18,
+      "class_distribution": {
+        "Normal": 3,
+        "TB": 15
+      },
+      "roc_auc": 0.93333,
+      "peak_operating_point": {
+        "threshold": 0.405,
+        "accuracy": 0.88889,
+        "sensitivity": 1.0,
+        "specificity": 0.33333,
+        "f1": 0.9375,
+        "confusion_matrix": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            15
+          ]
+        ],
+        "fn_count": 0,
+        "fp_count": 2
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 0.93333,
+        "specificity": 0.33333,
+        "fn_count": 1,
+        "fp_count": 2
+      }
+    }
+  },
+  "overall": {
+    "sota_ensemble": {
+      "hospital": "overall_test_cohort",
+      "model_name": "SOTA Heterogeneous Multi-Scale Ensemble (DINOv2-Large 0.38 + ConvNeXt-Tiny 0.41 + DINOv2-Top4 0.21)",
+      "ensemble_weights": {
+        "dinov2_large": 0.38,
+        "convnext_tiny": 0.41,
+        "dinov2_top4": 0.21
+      },
+      "sample_count": 1170,
+      "class_distribution": {
+        "Normal": 586,
+        "TB": 584
+      },
+      "roc_auc": 0.99907,
+      "peak_operating_point": {
+        "threshold": 0.52,
+        "accuracy": 0.9906,
+        "sensitivity": 0.9932,
+        "specificity": 0.9881,
+        "f1": 0.9906,
+        "confusion_matrix": [
+          [
+            579,
+            7
+          ],
+          [
+            4,
+            580
+          ]
+        ],
+        "fn_count": 4,
+        "fp_count": 7
+      },
+      "who_tpp_triage_tau_0_52": {
+        "sensitivity": 0.9932,
+        "specificity": 0.9881,
+        "fn_count": 4,
+        "fp_count": 7
+      }
+    }
+  }
+}

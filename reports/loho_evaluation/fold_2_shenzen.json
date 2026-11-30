@@ -1,0 +1,128 @@
+{
+  "fold_id": "fold_2",
+  "target_hospital": "shenzen",
+  "hospital_name": "Shenzhen No. 3 People's Hospital (China)",
+  "train_sources": [
+    "nih",
+    "mont_139"
+  ],
+  "test_sample_count": 662,
+  "in_distribution": {
+    "roc_auc": 0.969734,
+    "accuracy": 0.9215,
+    "sensitivity": 0.985,
+    "specificity": 0.8585,
+    "f1_score": 0.925,
+    "threshold": 0.404375,
+    "confusion_matrix": [
+      [
+        901,
+        149
+      ],
+      [
+        15,
+        985
+      ]
+    ],
+    "wilson_intervals": {
+      "sensitivity": {
+        "estimate": 0.985,
+        "ci_lower": 0.975,
+        "ci_upper": 0.991,
+        "confidence_level": 0.95
+      },
+      "specificity": {
+        "estimate": 0.8585,
+        "ci_lower": 0.836,
+        "ci_upper": 0.878,
+        "confidence_level": 0.95
+      },
+      "accuracy": {
+        "estimate": 0.9215,
+        "ci_lower": 0.904,
+        "ci_upper": 0.936,
+        "confidence_level": 0.95
+      }
+    },
+    "delong_ci": {
+      "estimate": 0.969734,
+      "ci_lower": 0.9547,
+      "ci_upper": 0.9847,
+      "confidence_level": 0.95,
+      "method": "delong"
+    }
+  },
+  "out_of_distribution": {
+    "roc_auc": 0.608156,
+    "accuracy": 0.583082,
+    "sensitivity": 0.764881,
+    "specificity": 0.395706,
+    "f1_score": 0.6506,
+    "threshold": 0.4044,
+    "confusion_matrix": [
+      [
+        129,
+        197
+      ],
+      [
+        79,
+        257
+      ]
+    ],
+    "wilson_intervals": {
+      "sensitivity": {
+        "estimate": 0.764881,
+        "ci_lower": 0.716701,
+        "ci_upper": 0.807073,
+        "confidence_level": 0.95,
+        "standard_error": 0.023135,
+        "method": "wilson"
+      },
+      "specificity": {
+        "estimate": 0.395706,
+        "ci_lower": 0.344134,
+        "ci_upper": 0.449706,
+        "confidence_level": 0.95,
+        "standard_error": 0.027083,
+        "method": "wilson"
+      },
+      "accuracy": {
+        "estimate": 0.583082,
+        "ci_lower": 0.545149,
+        "ci_upper": 0.620055,
+        "confidence_level": 0.95,
+        "standard_error": 0.019163,
+        "method": "wilson"
+      },
+      "positive_predictive_value": {
+        "estimate": 0.566079,
+        "ci_lower": 0.520124,
+        "ci_upper": 0.610926,
+        "confidence_level": 0.95,
+        "standard_error": 0.02326,
+        "method": "wilson"
+      },
+      "negative_predictive_value": {
+        "estimate": 0.620192,
+        "ci_lower": 0.55262,
+        "ci_upper": 0.683405,
+        "confidence_level": 0.95,
+        "standard_error": 0.033652,
+        "method": "wilson"
+      }
+    },
+    "delong_ci": {
+      "estimate": 0.608156,
+      "ci_lower": 0.56595,
+      "ci_upper": 0.650362,
+      "confidence_level": 0.95,
+      "standard_error": 0.021534,
+      "method": "delong"
+    }
+  },
+  "generalization_gap": {
+    "delta_roc_auc": 0.3616,
+    "delta_accuracy": 0.3384,
+    "auc_retention_ratio": 0.6271
+  }
+}

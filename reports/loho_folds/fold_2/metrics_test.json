@@ -1,0 +1,196 @@
+{
+  "split_name": "test_shenzhen_loho",
+  "sample_count": 662,
+  "normal_count": 326,
+  "tb_count": 336,
+  "threshold": 0.4044,
+  "is_locked_threshold": true,
+  "tuning_criterion": "youden",
+  "tuning_split": "val",
+  "confusion_matrix": [
+    [
+      129,
+      197
+    ],
+    [
+      79,
+      257
+    ]
+  ],
+  "roc_auc": {
+    "estimate": 0.608156,
+    "ci_lower": 0.56595,
+    "ci_upper": 0.650362,
+    "confidence_level": 0.95,
+    "standard_error": 0.021534,
+    "method": "delong"
+  },
+  "sensitivity": {
+    "estimate": 0.764881,
+    "ci_lower": 0.716701,
+    "ci_upper": 0.807073,
+    "confidence_level": 0.95,
+    "standard_error": 0.023135,
+    "method": "wilson"
+  },
+  "specificity": {
+    "estimate": 0.395706,
+    "ci_lower": 0.344134,
+    "ci_upper": 0.449706,
+    "confidence_level": 0.95,
+    "standard_error": 0.027083,
+    "method": "wilson"
+  },
+  "accuracy": {
+    "estimate": 0.583082,
+    "ci_lower": 0.545149,
+    "ci_upper": 0.620055,
+    "confidence_level": 0.95,
+    "standard_error": 0.019163,
+    "method": "wilson"
+  },
+  "positive_predictive_value": {
+    "estimate": 0.566079,
+    "ci_lower": 0.520124,
+    "ci_upper": 0.610926,
+    "confidence_level": 0.95,
+    "standard_error": 0.02326,
+    "method": "wilson"
+  },
+  "negative_predictive_value": {
+    "estimate": 0.620192,
+    "ci_lower": 0.55262,
+    "ci_upper": 0.683405,
+    "confidence_level": 0.95,
+    "standard_error": 0.033652,
+    "method": "wilson"
+  },
+  "f1_score": 0.6506,
+  "brier_score": 0.256689,
+  "who_tpp_compliant": false,
+  "calibration": {
+    "brier_score": 0.256689,
+    "brier_ci": [
+      0.240821,
+      0.274178
+    ],
+    "expected_calibration_error": 0.134545,
+    "ece_ci": [
+      0.104574,
+      0.175792
+    ],
+    "maximum_calibration_error": 0.289815,
+    "calibration_slope": 0.3551,
+    "calibration_intercept": 0.03,
+    "n_bootstrap": 500,
+    "confidence_level": 0.95,
+    "bins": [
+      {
+        "bin_id": 0,
+        "bin_lower": 0.0,
+        "bin_upper": 0.1,
+        "sample_count": 34,
+        "mean_predicted_prob": 0.0631,
+        "observed_positive_rate": 0.3529,
+        "observed_ci_lower": 0.2149,
+        "observed_ci_upper": 0.5209
+      },
+      {
+        "bin_id": 1,
+        "bin_lower": 0.1,
+        "bin_upper": 0.2,
+        "sample_count": 71,
+        "mean_predicted_prob": 0.1533,
+        "observed_positive_rate": 0.3944,
+        "observed_ci_lower": 0.2889,
+        "observed_ci_upper": 0.5106
+      },
+      {
+        "bin_id": 2,
+        "bin_lower": 0.2,
+        "bin_upper": 0.3,
+        "sample_count": 52,
+        "mean_predicted_prob": 0.2474,
+        "observed_positive_rate": 0.3654,
+        "observed_ci_lower": 0.248,
+        "observed_ci_upper": 0.5013
+      },
+      {
+        "bin_id": 3,
+        "bin_lower": 0.3,
+        "bin_upper": 0.4,
+        "sample_count": 48,
+        "mean_predicted_prob": 0.3569,
+        "observed_positive_rate": 0.375,
+        "observed_ci_lower": 0.2522,
+        "observed_ci_upper": 0.5164
+      },
+      {
+        "bin_id": 4,
+        "bin_lower": 0.4,
+        "bin_upper": 0.5,
+        "sample_count": 62,
+        "mean_predicted_prob": 0.458,
+        "observed_positive_rate": 0.5161,
+        "observed_ci_lower": 0.3945,
+        "observed_ci_upper": 0.6359
+      },
+      {
+        "bin_id": 5,
+        "bin_lower": 0.5,
+        "bin_upper": 0.6,
+        "sample_count": 54,
+        "mean_predicted_prob": 0.5423,
+        "observed_positive_rate": 0.6667,
+        "observed_ci_lower": 0.5336,
+        "observed_ci_upper": 0.7776
+      },
+      {
+        "bin_id": 6,
+        "bin_lower": 0.6,
+        "bin_upper": 0.7,
+        "sample_count": 228,
+        "mean_predicted_prob": 0.6279,
+        "observed_positive_rate": 0.4912,
+        "observed_ci_lower": 0.427,
+        "observed_ci_upper": 0.5557
+      },
+      {
+        "bin_id": 7,
+        "bin_lower": 0.7,
+        "bin_upper": 0.8,
+        "sample_count": 44,
+        "mean_predicted_prob": 0.744,
+        "observed_positive_rate": 0.5909,
+        "observed_ci_lower": 0.4441,
+        "observed_ci_upper": 0.7231
+      },
+      {
+        "bin_id": 8,
+        "bin_lower": 0.8,
+        "bin_upper": 0.9,
+        "sample_count": 51,
+        "mean_predicted_prob": 0.8461,
+        "observed_positive_rate": 0.7451,
+        "observed_ci_lower": 0.6113,
+        "observed_ci_upper": 0.8445
+      },
+      {
+        "bin_id": 9,
+        "bin_lower": 0.9,
+        "bin_upper": 1.0,
+        "sample_count": 18,
+        "mean_predicted_prob": 0.9294,
+        "observed_positive_rate": 0.8333,
+        "observed_ci_lower": 0.6078,
+        "observed_ci_upper": 0.9416
+      }
+    ]
+  },
+  "fold_id": "fold_2",
+  "target_hospital": "shenzhen",
+  "model_name": "facebook/dinov2-base",
+  "validation_auc": 0.969734,
+  "validation_threshold": 0.404375,
+  "test_sample_count": 662
+}

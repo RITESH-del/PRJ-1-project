@@ -1,0 +1,196 @@
+{
+  "split_name": "test_nih_loho",
+  "sample_count": 7000,
+  "normal_count": 3500,
+  "tb_count": 3500,
+  "threshold": 0.5731,
+  "is_locked_threshold": true,
+  "tuning_criterion": "youden",
+  "tuning_split": "val",
+  "confusion_matrix": [
+    [
+      1311,
+      2189
+    ],
+    [
+      664,
+      2836
+    ]
+  ],
+  "roc_auc": {
+    "estimate": 0.683697,
+    "ci_lower": 0.671002,
+    "ci_upper": 0.696392,
+    "confidence_level": 0.95,
+    "standard_error": 0.006477,
+    "method": "delong"
+  },
+  "sensitivity": {
+    "estimate": 0.810286,
+    "ci_lower": 0.796959,
+    "ci_upper": 0.822932,
+    "confidence_level": 0.95,
+    "standard_error": 0.006627,
+    "method": "wilson"
+  },
+  "specificity": {
+    "estimate": 0.374571,
+    "ci_lower": 0.358682,
+    "ci_upper": 0.390736,
+    "confidence_level": 0.95,
+    "standard_error": 0.008181,
+    "method": "wilson"
+  },
+  "accuracy": {
+    "estimate": 0.592429,
+    "ci_lower": 0.58087,
+    "ci_upper": 0.603886,
+    "confidence_level": 0.95,
+    "standard_error": 0.005873,
+    "method": "wilson"
+  },
+  "positive_predictive_value": {
+    "estimate": 0.564378,
+    "ci_lower": 0.550625,
+    "ci_upper": 0.578033,
+    "confidence_level": 0.95,
+    "standard_error": 0.006995,
+    "method": "wilson"
+  },
+  "negative_predictive_value": {
+    "estimate": 0.663797,
+    "ci_lower": 0.642663,
+    "ci_upper": 0.684296,
+    "confidence_level": 0.95,
+    "standard_error": 0.01063,
+    "method": "wilson"
+  },
+  "f1_score": 0.6653,
+  "brier_score": 0.248902,
+  "who_tpp_compliant": false,
+  "calibration": {
+    "brier_score": 0.248902,
+    "brier_ci": [
+      0.246262,
+      0.251483
+    ],
+    "expected_calibration_error": 0.16652,
+    "ece_ci": [
+      0.156288,
+      0.176563
+    ],
+    "maximum_calibration_error": 0.717408,
+    "calibration_slope": 1.7144,
+    "calibration_intercept": -0.7353,
+    "n_bootstrap": 500,
+    "confidence_level": 0.95,
+    "bins": [
+      {
+        "bin_id": 0,
+        "bin_lower": 0.0,
+        "bin_upper": 0.1,
+        "sample_count": 0,
+        "mean_predicted_prob": 0.05,
+        "observed_positive_rate": 0.0,
+        "observed_ci_lower": 0.0,
+        "observed_ci_upper": 0.0
+      },
+      {
+        "bin_id": 1,
+        "bin_lower": 0.1,
+        "bin_upper": 0.2,
+        "sample_count": 0,
+        "mean_predicted_prob": 0.15,
+        "observed_positive_rate": 0.0,
+        "observed_ci_lower": 0.0,
+        "observed_ci_upper": 0.0
+      },
+      {
+        "bin_id": 2,
+        "bin_lower": 0.2,
+        "bin_upper": 0.3,
+        "sample_count": 4,
+        "mean_predicted_prob": 0.2826,
+        "observed_positive_rate": 1.0,
+        "observed_ci_lower": 0.5101,
+        "observed_ci_upper": 1.0
+      },
+      {
+        "bin_id": 3,
+        "bin_lower": 0.3,
+        "bin_upper": 0.4,
+        "sample_count": 93,
+        "mean_predicted_prob": 0.36,
+        "observed_positive_rate": 0.9355,
+        "observed_ci_lower": 0.8663,
+        "observed_ci_upper": 0.9701
+      },
+      {
+        "bin_id": 4,
+        "bin_lower": 0.4,
+        "bin_upper": 0.5,
+        "sample_count": 517,
+        "mean_predicted_prob": 0.4657,
+        "observed_positive_rate": 0.5358,
+        "observed_ci_lower": 0.4927,
+        "observed_ci_upper": 0.5784
+      },
+      {
+        "bin_id": 5,
+        "bin_lower": 0.5,
+        "bin_upper": 0.6,
+        "sample_count": 2193,
+        "mean_predicted_prob": 0.5584,
+        "observed_positive_rate": 0.2353,
+        "observed_ci_lower": 0.218,
+        "observed_ci_upper": 0.2535
+      },
+      {
+        "bin_id": 6,
+        "bin_lower": 0.6,
+        "bin_upper": 0.7,
+        "sample_count": 3653,
+        "mean_predicted_prob": 0.6368,
+        "observed_positive_rate": 0.5727,
+        "observed_ci_lower": 0.5566,
+        "observed_ci_upper": 0.5886
+      },
+      {
+        "bin_id": 7,
+        "bin_lower": 0.7,
+        "bin_upper": 0.8,
+        "sample_count": 537,
+        "mean_predicted_prob": 0.7291,
+        "observed_positive_rate": 0.9702,
+        "observed_ci_lower": 0.9522,
+        "observed_ci_upper": 0.9816
+      },
+      {
+        "bin_id": 8,
+        "bin_lower": 0.8,
+        "bin_upper": 0.9,
+        "sample_count": 3,
+        "mean_predicted_prob": 0.8117,
+        "observed_positive_rate": 1.0,
+        "observed_ci_lower": 0.4385,
+        "observed_ci_upper": 1.0
+      },
+      {
+        "bin_id": 9,
+        "bin_lower": 0.9,
+        "bin_upper": 1.0,
+        "sample_count": 0,
+        "mean_predicted_prob": 0.95,
+        "observed_positive_rate": 0.0,
+        "observed_ci_lower": 0.0,
+        "observed_ci_upper": 0.0
+      }
+    ]
+  },
+  "fold_id": "fold_1",
+  "target_hospital": "nih",
+  "model_name": "facebook/dinov2-base",
+  "validation_auc": 0.702186,
+  "validation_threshold": 0.573125,
+  "test_sample_count": 7000
+}

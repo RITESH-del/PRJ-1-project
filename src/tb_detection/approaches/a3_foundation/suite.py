@@ -204,11 +204,14 @@ def extract_manifest_embeddings(
     # Bypass split filter by setting ds.rows directly in manifest order
     ds.rows = rows
     loader = DataLoader(
-        ds, batch_size=spec.batch_size, shuffle=False, num_workers=2
+        ds, batch_size=spec.batch_size, shuffle=False, num_workers=0
     )
     embs: list[np.ndarray] = []
     try:
-        with torch.no_grad():
+        with (
+            torch.no_grad(),
+            torch.amp.autocast("cuda", enabled=(dev.type == "cuda")),
+        ):
             for imgs, _, _, _ in loader:
                 feat = _extract_feature_batch(model, imgs.to(dev), captured)
                 embs.append(feat.cpu().numpy().astype(np.float32))

@@ -64,11 +64,11 @@ _IMAGE_CACHE: dict[tuple[str, int, int], np.ndarray] = {}
 def _get_cached_resized_image(
     path: Path, target_size: tuple[int, int]
 ) -> np.ndarray:
-    real = os.path.realpath(path)
-    key = (real, target_size[0], target_size[1])
+    key = (str(path), target_size[0], target_size[1])
     cached = _IMAGE_CACHE.get(key)
     if cached is not None:
         return cached
+    real = os.path.realpath(path)
     img = cv2.imread(real, cv2.IMREAD_GRAYSCALE)
     if img is None:
         img = np.zeros(target_size, dtype=np.uint8)
@@ -187,6 +187,17 @@ def _apply_style_rand(
     return image
 
 
+def _prewarm_dataset_cache(
+    rows: list[dict[str, str]],
+    processed_dir: Path,
+    target_size: tuple[int, int],
+) -> None:
+    if len(rows) > 8500:
+        return
+    for r in rows:
+        _get_cached_resized_image(processed_dir / r["filename"], target_size)
+
+
 class ManifestSplitDataset(Dataset[tuple[torch.Tensor, int, int, str]]):
     """Dataset reading strictly from ``manifest.csv`` + ``split_ref.json``."""
 
@@ -215,6 +226,7 @@ class ManifestSplitDataset(Dataset[tuple[torch.Tensor, int, int, str]]):
 
         sources = sorted({str(r.get("source", "unknown")) for r in self.rows})
         self.source_to_idx = {s: i for i, s in enumerate(sources)}
+        _prewarm_dataset_cache(self.rows, processed_dir, target_size)
         self.style_bank: list[np.ndarray] = []
         if split == "train" and domain_technique == "style_rand":
             for r in self.rows[:64]:
@@ -566,7 +578,13 @@ def _build_datasets_and_loaders(
     sampler = _make_sampler(
         train_ds, source_balanced=cfg.source_balanced_sampling
     )
-    nw = 0 if len(manifest_rows) <= 8500 else max(0, int(cfg.num_workers))
+    heavy_cpu = tmode in {"otsu_oct15", "otsu_nov21", "lung_seg_v1"}
+    if heavy_cpu:
+        nw = max(0, min(4, int(cfg.num_workers)))
+    elif len(manifest_rows) <= 8500:
+        nw = 0
+    else:
+        nw = max(0, int(cfg.num_workers))
     train_loader = DataLoader(
         train_ds,
         batch_size=cfg.batch_size,

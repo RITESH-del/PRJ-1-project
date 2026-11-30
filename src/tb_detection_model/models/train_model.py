@@ -58,6 +58,53 @@ class TrainConfig:
     dual_representation: bool = True
     target_size: tuple[int, int] | None = None
     pretrained_weights: Path | str | None = None
+    loss_type: str = "ce"
+    focal_gamma: float = 2.0
+    focal_alpha: float | None = 0.65
+
+
+class FocalLoss(nn.Module):
+    """Focal Loss for addressing class imbalance and hard-negative mining."""
+
+    def __init__(
+        self,
+        gamma: float = 2.0,
+        alpha: float | list[float] | torch.Tensor | None = None,
+        label_smoothing: float = 0.0,
+    ) -> None:
+        super().__init__()
+        self.gamma = gamma
+        self.alpha = alpha
+        self.label_smoothing = label_smoothing
+
+    def forward(
+        self, logits: torch.Tensor, targets: torch.Tensor
+    ) -> torch.Tensor:
+        ce_loss = nn.functional.cross_entropy(
+            logits,
+            targets,
+            reduction="none",
+            label_smoothing=self.label_smoothing,
+        )
+        pt = torch.exp(-ce_loss)
+        focal_loss = ((1.0 - pt) ** self.gamma) * ce_loss
+
+        if self.alpha is not None:
+            if isinstance(self.alpha, (float, int)):
+                alpha_t = torch.where(
+                    targets == 1,
+                    float(self.alpha),
+                    float(1.0 - self.alpha),
+                )
+            else:
+                if not isinstance(self.alpha, torch.Tensor):
+                    self.alpha = torch.tensor(
+                        self.alpha, device=logits.device, dtype=torch.float32
+                    )
+                alpha_t = self.alpha[targets]
+            focal_loss = alpha_t * focal_loss
+
+        return focal_loss.mean()
 
 
 class EarlyStopping:
@@ -207,6 +254,7 @@ class TBDataset(Dataset):
             edge_map = compute_high_pass_residual(image)
             if self.normalize:
                 ch1 = normalize_xray(lung_isolated)
+                ch1[mask == 0] = 0.0
                 ch2 = normalize_xray(edge_map)
             else:
                 ch1 = lung_isolated.astype(np.float32) / 255.0
@@ -721,6 +769,18 @@ def _build_criterion(
         if weights is not None:
             weights = weights.to(device)
             LOGGER.info("Using explicit class weights: %s", weights.tolist())
+
+    if config.loss_type == "focal":
+        LOGGER.info(
+            "Using Focal Loss (gamma=%.2f, alpha=%s)",
+            config.focal_gamma,
+            str(config.focal_alpha),
+        )
+        return FocalLoss(
+            gamma=config.focal_gamma,
+            alpha=config.focal_alpha,
+            label_smoothing=config.label_smoothing,
+        )
 
     return nn.CrossEntropyLoss(
         weight=weights, label_smoothing=config.label_smoothing

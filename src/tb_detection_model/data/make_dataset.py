@@ -8,9 +8,9 @@ import hashlib
 import logging
 import re
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Sequence
+from typing import Any, Sequence
 from zipfile import ZipFile
 
 import cv2
@@ -21,6 +21,9 @@ LOGGER = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_RAW_DIR = PROJECT_ROOT / "data" / "raw"
 DEFAULT_PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+DEFAULT_PROCESSED_HOSPITALS_DIR = (
+    PROJECT_ROOT / "data" / "processed_hospitals"
+)
 IMAGE_SUFFIXES = {".jpeg", ".jpg", ".png"}
 SPLITS = ("train", "val", "test")
 LABELS = ("TB", "Normal")
@@ -30,6 +33,20 @@ TRAIN_MEAN = 0.61313236
 TRAIN_STD = 0.25896055
 LOG_LEVELS = frozenset(
     {"CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG"}
+)
+DEFAULT_HOSPITALS = ("nih", "shenzhen", "montgomery")
+DEFAULT_HOSPITAL_ARCHIVES: dict[str, tuple[str, ...]] = {
+    "nih": ("nih.zip",),
+    "shenzhen": ("shenzen.zip", "shen_663.zip"),
+    "montgomery": ("mont_139.zip",),
+}
+HOSPITAL_MANIFEST_FIELDS = (
+    "filename",
+    "label",
+    "split",
+    "patient_id",
+    "source",
+    "hospital",
 )
 
 
@@ -78,6 +95,7 @@ class DatasetConfig:
         "split",
         "patient_id",
         "source",
+        "hospital",
     )
     log_level: int = logging.INFO
     log_format: str = "%(asctime)s - %(levelname)s - %(message)s"
@@ -471,11 +489,27 @@ def _find_lung_contours(
 
 
 def generate_lung_mask(image: np.ndarray) -> np.ndarray:
-    """Generate anatomical lung field mask."""
+    """Generate anatomical lung field mask with apical preservation."""
     h, w = image.shape[:2]
     fallback = np.full_like(image, 255)
     if min(h, w) < 20 or float(np.std(image)) < 1.0:
         return fallback
+
+    try:
+        from tb_detection_model.data.lung_segmentation import (
+            segment_lung_fields,
+        )
+
+        res = segment_lung_fields(
+            image,
+            preserve_apices=True,
+            remove_artifacts=True,
+            target_size=(h, w),
+        )
+        if res.lung_area_fraction > 0.05:
+            return res.mask
+    except Exception:
+        pass
 
     blurred = cv2.GaussianBlur(image, (5, 5), 0)
     _, thresh = cv2.threshold(
@@ -1086,13 +1120,21 @@ def build_dataset(
                     )
 
                 relative_path = output_path.relative_to(output_dir).as_posix()
+                hospital = _patient_namespace(
+                    record.filename, record.archive, config
+                )
+                row_data = {
+                    "filename": relative_path,
+                    "label": record.label,
+                    "split": split,
+                    "patient_id": record.patient_id,
+                    "source": record.source,
+                    "hospital": hospital,
+                }
                 manifest_rows.append(
                     {
-                        "filename": relative_path,
-                        "label": record.label,
-                        "split": split,
-                        "patient_id": record.patient_id,
-                        "source": record.source,
+                        field: row_data.get(field, "")
+                        for field in config.manifest_fields
                     }
                 )
                 counts[split][record.label] += 1
@@ -1125,6 +1167,201 @@ def build_dataset(
     for split in config.splits:
         LOGGER.info("%s: %s", split, counts[split])
     return counts
+
+
+def _hospital_from_archive_stem(archive_stem: str) -> str | None:
+    """Infer hospital from raw archive stem."""
+    stem_lower = archive_stem.lower()
+    for hosp in DEFAULT_HOSPITALS:
+        if hosp in stem_lower:
+            return hosp
+    if "shen" in stem_lower:
+        return "shenzhen"
+    if "mont" in stem_lower:
+        return "montgomery"
+    return None
+
+
+def _hospital_for_record(
+    record: ImageRecord,
+    config: DatasetConfig = CONFIG,
+) -> str | None:
+    """Infer the hospital name for an image record."""
+    stem = Path(record.filename).stem
+    if stem.startswith(config.montgomery_filename_prefix):
+        return "montgomery"
+    if stem.startswith(config.shenzhen_filename_prefix):
+        return "shenzhen"
+    if re.match(config.nih_filename_pattern, stem):
+        return "nih"
+    for hosp, archives in DEFAULT_HOSPITAL_ARCHIVES.items():
+        if record.archive.name in archives:
+            return hosp
+    ns = _patient_namespace(record.filename, record.archive, config).lower()
+    if ns in DEFAULT_HOSPITALS:
+        return ns
+    return _hospital_from_archive_stem(record.archive.stem)
+
+
+def _resolve_hospital_archives(
+    raw_dir: Path,
+    hospital: str,
+    hospital_archives: dict[str, Sequence[str]] | None = None,
+) -> set[str] | None:
+    """Resolve archive filenames for a specific hospital."""
+    if hospital_archives and hospital in hospital_archives:
+        return {Path(a).name for a in hospital_archives[hospital]}
+    defaults = DEFAULT_HOSPITAL_ARCHIVES.get(hospital, ())
+    for name in defaults:
+        if (raw_dir / name).exists():
+            return {name}
+    matches = {
+        p.name
+        for p in raw_dir.glob("*.zip")
+        if hospital in p.name.lower()
+    }
+    return matches or None
+
+
+def _write_hospital_records(
+    records: list[ImageRecord],
+    assignments: dict[str, str],
+    hosp_dir: Path,
+    hospital: str,
+    config: DatasetConfig = CONFIG,
+) -> tuple[dict[str, dict[str, int]], list[dict[str, str]]]:
+    """Preprocess and write hospital images, returning counts and rows."""
+    counts = {
+        split: {label: 0 for label in config.labels}
+        for split in config.splits
+    }
+    manifest_rows: list[dict[str, str]] = []
+    by_archive: dict[Path, list[ImageRecord]] = defaultdict(list)
+    for record in records:
+        by_archive[record.archive].append(record)
+
+    for archive in sorted(by_archive, key=lambda p: p.name.casefold()):
+        with ZipFile(archive) as zip_file:
+            for record in by_archive[archive]:
+                split = assignments[record.patient_key]
+                out_path = hosp_dir / split / record.label / record.filename
+                image = _decode_image(zip_file.read(record.member_name))
+                processed = preprocess_xray(image, config=config)
+                if processed is None or not cv2.imwrite(
+                    str(out_path), processed
+                ):
+                    raise RuntimeError(
+                        f"Could not preprocess/write {record.member_name}"
+                    )
+                rel_path = out_path.relative_to(hosp_dir).as_posix()
+                manifest_rows.append(
+                    {
+                        "filename": rel_path,
+                        "label": record.label,
+                        "split": split,
+                        "patient_id": record.patient_id,
+                        "source": record.source,
+                        "hospital": hospital,
+                    }
+                )
+                counts[split][record.label] += 1
+    return counts, manifest_rows
+
+
+def _write_hospital_manifest(
+    manifest_path: Path,
+    manifest_rows: list[dict[str, str]],
+) -> None:
+    """Write the hospital manifest.csv with required fields."""
+    with manifest_path.open("w", newline="") as manifest_file:
+        writer = csv.DictWriter(
+            manifest_file,
+            fieldnames=HOSPITAL_MANIFEST_FIELDS,
+        )
+        writer.writeheader()
+        writer.writerows(
+            sorted(manifest_rows, key=lambda row: row["filename"])
+        )
+
+
+def _build_single_hospital(
+    hospital: str,
+    raw_dir: Path,
+    hosp_dir: Path,
+    seed: int,
+    archives: set[str] | None,
+    config: DatasetConfig = CONFIG,
+) -> dict[str, dict[str, int]]:
+    """Build dataset for one hospital."""
+    records = _source_records(raw_dir, archive_names=archives, config=config)
+    hosp_records = [
+        r for r in records if _hospital_for_record(r, config) == hospital
+    ]
+    if not hosp_records:
+        raise ValueError(
+            f"No valid labelled images found for hospital '{hospital}' in "
+            f"{raw_dir}"
+        )
+    assignments = _assign_groups(hosp_records, seed, config)
+    _prepare_output(hosp_dir, config)
+    counts, manifest_rows = _write_hospital_records(
+        hosp_records, assignments, hosp_dir, hospital, config
+    )
+    _write_hospital_manifest(
+        hosp_dir / config.manifest_filename, manifest_rows
+    )
+    LOGGER.info(
+        "Built hospital '%s': %d images in %s",
+        hospital,
+        len(hosp_records),
+        hosp_dir,
+    )
+    return counts
+
+
+def build_hospital_datasets(
+    raw_dir: Path,
+    output_root: Path,
+    seed: int | None = None,
+    hospitals: Sequence[str] | None = None,
+    split_ratios: dict[str, float] | None = None,
+    hospital_archives: dict[str, Sequence[str]] | None = None,
+    *,
+    config: DatasetConfig = CONFIG,
+) -> dict[str, dict[str, dict[str, int]]]:
+    """Build independent hospital datasets with isolated patient splits.
+
+    Generates independent processed directories for each requested hospital
+    (e.g., nih, shenzhen, montgomery) under output_root with train/val/test
+    splits guaranteeing strict zero patient leakage across splits, and a
+    manifest.csv containing filename, label, split, patient_id, hospital,
+    and source.
+    """
+    raw_dir = Path(raw_dir)
+    output_root = Path(output_root)
+    seed = config.default_seed if seed is None else seed
+    target_hospitals = (
+        tuple(hospitals) if hospitals is not None else DEFAULT_HOSPITALS
+    )
+    overrides: dict[str, Any] = {
+        "raw_dir": raw_dir,
+        "processed_dir": output_root,
+        "default_seed": seed,
+    }
+    if split_ratios is not None:
+        overrides["split_ratios"] = tuple(split_ratios.items())
+    config = replace(config, **overrides)
+
+    all_counts: dict[str, dict[str, dict[str, int]]] = {}
+    for hospital in target_hospitals:
+        archives = _resolve_hospital_archives(
+            raw_dir, hospital, hospital_archives
+        )
+        hosp_dir = output_root / hospital
+        all_counts[hospital] = _build_single_hospital(
+            hospital, raw_dir, hosp_dir, seed, archives, config
+        )
+    return all_counts
 
 
 def parse_args(

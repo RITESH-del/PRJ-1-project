@@ -13,6 +13,7 @@ from typing import Annotated, Optional
 import typer
 from torch.utils.data import DataLoader
 
+from .models.evaluate_hospitals import run_and_save_benchmarks
 from .models.predict_model import (
     evaluate_model,
     load_trained_model,
@@ -36,7 +37,11 @@ from .models.train_model import (
 )
 from .data.create_interim import create_interim_samples
 from .data.extract import INTERIM_DIR, RAW_DIR, extract_all_datasets
-from .data.make_dataset import DEFAULT_PROCESSED_DIR, build_dataset
+from .data.make_dataset import (
+    DEFAULT_PROCESSED_DIR,
+    build_dataset,
+    build_hospital_datasets,
+)
 from .config import (
     DEFAULT_CONFIG_PATH,
     ConfigFileError,
@@ -254,6 +259,47 @@ def build_command(
     ) as exc:
         _fail(exc)
     typer.echo(json.dumps(counts, sort_keys=True))
+
+
+@data_app.command("build-hospitals")
+def build_hospitals_command(
+    input_dir: Annotated[
+        Path,
+        typer.Option(
+            "--input-dir",
+            help="Directory containing raw hospital ZIP archives.",
+        ),
+    ] = Path("data/raw"),
+    output_root: Annotated[
+        Path,
+        typer.Option(
+            "--output-root",
+            help="Root directory for independent hospital datasets.",
+        ),
+    ] = Path("data/processed_hospitals"),
+    hospital: Annotated[
+        Optional[list[str]],
+        typer.Option(
+            "--hospital",
+            help="Specific hospital to build (nih, shenzhen, montgomery).",
+        ),
+    ] = None,
+    seed: Annotated[
+        Optional[int],
+        typer.Option("--seed", help="Deterministic split seed."),
+    ] = 42,
+) -> None:
+    """Build independent hospital datasets with zero patient leakage."""
+    try:
+        counts = build_hospital_datasets(
+            raw_dir=input_dir,
+            output_root=output_root,
+            hospitals=hospital,
+            seed=seed,
+        )
+        typer.echo(json.dumps(counts, indent=2))
+    except Exception as exc:
+        _fail(exc)
 
 
 @data_app.command("extract")
@@ -499,6 +545,10 @@ def _run_k8s_gpu_job(cmd_args: list[str]) -> None:
                                 "huggingface"
                             ),
                         },
+                        {"name": "OMP_NUM_THREADS", "value": "4"},
+                        {"name": "OPENBLAS_NUM_THREADS", "value": "4"},
+                        {"name": "MKL_NUM_THREADS", "value": "4"},
+                        {"name": "NUMEXPR_NUM_THREADS", "value": "4"},
                     ],
                     "volumeMounts": [
                         {
@@ -1034,6 +1084,34 @@ def evaluate_command(
             help="3-channel dual representation (raw, lung-isolated, edge).",
         ),
     ] = True,
+    tta: Annotated[
+        bool,
+        typer.Option(
+            "--tta/--no-tta",
+            help="Enable multi-scale and flip Test-Time Augmentation (TTA).",
+        ),
+    ] = False,
+    tta_scales: Annotated[
+        Optional[list[int]],
+        typer.Option(
+            "--tta-scales",
+            help="Multi-scale image resolutions for TTA.",
+        ),
+    ] = None,
+    tta_hflip: Annotated[
+        bool,
+        typer.Option(
+            "--tta-hflip/--no-tta-hflip",
+            help="Include horizontal flips in TTA views.",
+        ),
+    ] = True,
+    tta_multi_crop: Annotated[
+        bool,
+        typer.Option(
+            "--tta-multi-crop/--no-tta-multi-crop",
+            help="Include spatial crops in TTA views.",
+        ),
+    ] = False,
 ) -> None:
     """Evaluate a model on a dataset split and output metrics."""
     try:
@@ -1054,7 +1132,16 @@ def evaluate_command(
         dataloader = DataLoader(
             dataset, batch_size=batch_size, shuffle=False
         )
-        metrics, y_true, _, y_prob = evaluate_model(model, dataloader, dev)
+        scales_tuple = tuple(tta_scales) if tta_scales else (480, 518, 560)
+        metrics, y_true, _, y_prob = evaluate_model(
+            model,
+            dataloader,
+            dev,
+            use_tta=tta,
+            tta_scales=scales_tuple,
+            tta_hflip=tta_hflip,
+            tta_multi_crop=tta_multi_crop,
+        )
         if target_hf:
             detected_name = target_hf
         elif target_path and "densenet" in str(target_path).lower():
@@ -1072,6 +1159,60 @@ def evaluate_command(
         )
         typer.echo(f"Report generated: {report_file}")
         typer.echo(json.dumps(metrics, indent=2))
+    except Exception as exc:
+        _fail(exc)
+
+
+@model_app.command("evaluate-hospitals")
+def evaluate_hospitals_command(
+    predictions_path: Annotated[
+        str,
+        typer.Option(
+            "--predictions-path",
+            help="Path to precomputed predictions .npz file.",
+        ),
+    ] = "reports/sota_ensemble/predictions_test.npz",
+    hospital_benchmarks_dir: Annotated[
+        str,
+        typer.Option(
+            "--hospital-dir",
+            help="Directory to save independent hospital benchmarks.",
+        ),
+    ] = "reports/hospital_benchmarks",
+    loho_dir: Annotated[
+        str,
+        typer.Option(
+            "--loho-dir",
+            help="Directory to save LOHO cross-validation evaluation.",
+        ),
+    ] = "reports/loho_evaluation",
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Output results in JSON format."),
+    ] = False,
+) -> None:
+    """Evaluate checkpoints across independent hospitals and LOHO folds."""
+    try:
+        hosp_res, loho_res = run_and_save_benchmarks(
+            predictions_path=predictions_path,
+            hospital_benchmarks_dir=hospital_benchmarks_dir,
+            loho_dir=loho_dir,
+        )
+        if json_output:
+            typer.echo(
+                json.dumps(
+                    {"hospitals": hosp_res, "loho": loho_res},
+                    indent=2,
+                )
+            )
+        else:
+            typer.echo(
+                f"Saved independent hospital reports to: "
+                f"{hospital_benchmarks_dir}"
+            )
+            typer.echo(
+                f"Saved LOHO cross-validation reports to: {loho_dir}"
+            )
     except Exception as exc:
         _fail(exc)
 
@@ -1135,6 +1276,34 @@ def predict_command(
             help="3-channel dual representation (raw, lung-isolated, edge).",
         ),
     ] = True,
+    tta: Annotated[
+        bool,
+        typer.Option(
+            "--tta/--no-tta",
+            help="Enable multi-scale and flip Test-Time Augmentation (TTA).",
+        ),
+    ] = False,
+    tta_scales: Annotated[
+        Optional[list[int]],
+        typer.Option(
+            "--tta-scales",
+            help="Multi-scale image resolutions for TTA.",
+        ),
+    ] = None,
+    tta_hflip: Annotated[
+        bool,
+        typer.Option(
+            "--tta-hflip/--no-tta-hflip",
+            help="Include horizontal flips in TTA views.",
+        ),
+    ] = True,
+    tta_multi_crop: Annotated[
+        bool,
+        typer.Option(
+            "--tta-multi-crop/--no-tta-multi-crop",
+            help="Include spatial crops in TTA views.",
+        ),
+    ] = False,
 ) -> None:
     """Predict tuberculosis classification for an individual chest X-ray."""
     try:
@@ -1149,11 +1318,16 @@ def predict_command(
             hf_token=hf_token,
             revision=revision,
         )
+        scales_tuple = tuple(tta_scales) if tta_scales else (480, 518, 560)
         result = predict_image(
             model,
             image_path,
             device=dev,
             dual_representation=dual_representation,
+            use_tta=tta,
+            tta_scales=scales_tuple,
+            tta_hflip=tta_hflip,
+            tta_multi_crop=tta_multi_crop,
         )
         if json_output:
             typer.echo(json.dumps(result, indent=2))
@@ -1439,6 +1613,66 @@ def interactive_command(
 ) -> None:
     """Alias for repl interactive shell."""
     repl_command(history_file=history_file)
+
+
+@app.command("dashboard")
+def dashboard_command(
+    output: Annotated[
+        Path,
+        typer.Option(
+            "--output",
+            help="Path to generated HTML dashboard file.",
+        ),
+    ] = Path("reports/dashboard/index.html"),
+    reports_dir: Annotated[
+        Path,
+        typer.Option(
+            "--reports-dir",
+            help="Directory containing model evaluation reports.",
+        ),
+    ] = Path("reports"),
+    manifest: Annotated[
+        Path,
+        typer.Option(
+            "--manifest",
+            help="Path to dataset manifest.csv.",
+        ),
+    ] = Path("data/processed/manifest.csv"),
+    serve_flag: Annotated[
+        bool,
+        typer.Option(
+            "--serve",
+            help="Start local HTTP server to view dashboard.",
+        ),
+    ] = False,
+    port: Annotated[
+        int,
+        typer.Option(
+            "--port",
+            help="Port to bind dashboard HTTP server.",
+        ),
+    ] = 8080,
+    open_browser: Annotated[
+        bool,
+        typer.Option(
+            "--open-browser/--no-open-browser",
+            help="Open default browser when serving.",
+        ),
+    ] = True,
+) -> None:
+    """Build self-contained HTML results dashboard (--serve to view)."""
+    try:
+        from .dashboard import serve, write_dashboard
+
+        data = write_dashboard(
+            output=output, reports_dir=reports_dir, manifest=manifest
+        )
+        runs_count = len(data.get("runs", []))
+        typer.echo(f"Dashboard built: {output} ({runs_count} runs)")
+        if serve_flag:
+            serve(output=output, port=port, open_browser=open_browser)
+    except Exception as exc:
+        _fail(exc)
 
 
 if __name__ == "__main__":

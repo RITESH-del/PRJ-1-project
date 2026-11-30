@@ -47,6 +47,10 @@ class ModelConfig:
     dual_representation: bool = True
     hf_model: str | None = None
     pretrained_weights: Path | None = None
+    use_tta: bool = False
+    tta_scales: tuple[int, ...] = (480, 518, 560)
+    tta_hflip: bool = True
+    tta_multi_crop: bool = False
 
 
 STARTER_CONFIG = """# TB Detection Model experiment configuration.
@@ -163,6 +167,10 @@ def _default_mapping() -> dict[str, object]:
             "num_workers": 2,
             "dual_representation": True,
             "hf_model": None,
+            "use_tta": False,
+            "tta_scales": [480, 518, 560],
+            "tta_hflip": True,
+            "tta_multi_crop": False,
         },
     }
 
@@ -458,6 +466,14 @@ def _make_model_config(values: Mapping[str, object]) -> ModelConfig:
         pretrained_weights = (
             Path(str(pw_val)) if pw_val is not None else None
         )
+        use_tta = bool(model.get("use_tta", False))
+        scales_raw = model.get("tta_scales", (480, 518, 560))
+        if isinstance(scales_raw, (list, tuple)):
+            tta_scales = tuple(int(s) for s in scales_raw)
+        else:
+            tta_scales = (480, 518, 560)
+        tta_hflip = bool(model.get("tta_hflip", True))
+        tta_multi_crop = bool(model.get("tta_multi_crop", False))
         _validate_model_config_bounds(
             epochs=epochs,
             batch_size=batch_size,
@@ -487,6 +503,10 @@ def _make_model_config(values: Mapping[str, object]) -> ModelConfig:
             dual_representation=dual_representation,
             hf_model=hf_model,
             pretrained_weights=pretrained_weights,
+            use_tta=use_tta,
+            tta_scales=tta_scales,
+            tta_hflip=tta_hflip,
+            tta_multi_crop=tta_multi_crop,
         )
     except (KeyError, TypeError, ValueError) as exc:
         if isinstance(exc, ConfigFileError):
@@ -530,6 +550,10 @@ def as_model_dict(config: ModelConfig) -> dict[str, object]:
             "seed": config.seed,
             "num_workers": config.num_workers,
             "hf_model": config.hf_model,
+            "use_tta": config.use_tta,
+            "tta_scales": list(config.tta_scales),
+            "tta_hflip": config.tta_hflip,
+            "tta_multi_crop": config.tta_multi_crop,
         }
     }
 

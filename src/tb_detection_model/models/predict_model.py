@@ -32,6 +32,10 @@ from tb_detection_model.data.make_dataset import (
     generate_lung_mask,
     normalize_xray,
 )
+from tb_detection_model.models.tta import (
+    TTAConfig,
+    predict_batch_with_tta,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -39,10 +43,37 @@ LABEL_TO_ID = {"Normal": 0, "TB": 1}
 ID_TO_LABEL = {0: "Normal", 1: "TB"}
 
 
+def find_clinical_operating_threshold(
+    y_true: np.ndarray,
+    y_prob: np.ndarray,
+    method: str = "youden",
+    target_sensitivity: float = 0.90,
+) -> float:
+    """Find clinical operating decision threshold from ROC curve.
+
+    Methods:
+    - 'youden': Maximizes Youden's J-statistic (Sensitivity + Specificity - 1).
+    - 'triage' / 'who_tpp': Maximizes threshold where
+      Sensitivity >= target_sensitivity (default 0.90).
+    """
+    fpr, tpr, thresholds = roc_curve(y_true, y_prob)
+    if method == "youden":
+        j_scores = tpr - fpr
+        best_idx = int(np.argmax(j_scores))
+        return float(thresholds[best_idx])
+    elif method in ("triage", "who_tpp"):
+        idxs = np.where(tpr >= target_sensitivity)[0]
+        if len(idxs) > 0:
+            return float(thresholds[idxs[0]])
+        return 0.5
+    return 0.5
+
+
 def compute_metrics(
     y_true: np.ndarray,
     y_pred: np.ndarray,
     y_prob: np.ndarray,
+    threshold: float = 0.5,
 ) -> dict[str, Any]:
     """Compute classification metrics from predictions and probabilities."""
     y_true = np.asarray(y_true)
@@ -75,6 +106,48 @@ def compute_metrics(
         zero_division=0,
     )
 
+    clinical_points: dict[str, Any] = {}
+    try:
+        tau_youden = find_clinical_operating_threshold(
+            y_true, y_prob, method="youden"
+        )
+        pred_youden = (y_prob >= tau_youden).astype(int)
+        cm_y = confusion_matrix(y_true, pred_youden)
+        tn_y = cm_y[0][0] if len(cm_y) > 0 and len(cm_y[0]) > 0 else 0
+        fp_y = cm_y[0][1] if len(cm_y) > 0 and len(cm_y[0]) > 1 else 0
+        clinical_points["youden"] = {
+            "threshold": tau_youden,
+            "accuracy": float(accuracy_score(y_true, pred_youden)),
+            "sensitivity": float(
+                recall_score(y_true, pred_youden, zero_division=0)
+            ),
+            "specificity": (
+                float(tn_y / (tn_y + fp_y)) if (tn_y + fp_y) > 0 else 0.0
+            ),
+            "f1": float(f1_score(y_true, pred_youden, zero_division=0)),
+        }
+
+        tau_triage = find_clinical_operating_threshold(
+            y_true, y_prob, method="triage", target_sensitivity=0.90
+        )
+        pred_triage = (y_prob >= tau_triage).astype(int)
+        cm_t = confusion_matrix(y_true, pred_triage)
+        tn_t = cm_t[0][0] if len(cm_t) > 0 and len(cm_t[0]) > 0 else 0
+        fp_t = cm_t[0][1] if len(cm_t) > 0 and len(cm_t[0]) > 1 else 0
+        clinical_points["who_tpp_triage"] = {
+            "threshold": tau_triage,
+            "accuracy": float(accuracy_score(y_true, pred_triage)),
+            "sensitivity": float(
+                recall_score(y_true, pred_triage, zero_division=0)
+            ),
+            "specificity": (
+                float(tn_t / (tn_t + fp_t)) if (tn_t + fp_t) > 0 else 0.0
+            ),
+            "f1": float(f1_score(y_true, pred_triage, zero_division=0)),
+        }
+    except Exception:
+        pass
+
     return {
         "accuracy": acc,
         "precision": prec,
@@ -86,6 +159,7 @@ def compute_metrics(
         "confusion_matrix": cm,
         "classification_report": clf_rep,
         "sample_count": int(len(y_true)),
+        "clinical_operating_points": clinical_points,
     }
 
 
@@ -93,6 +167,11 @@ def evaluate_model(
     model: nn.Module,
     dataloader: DataLoader,
     device: torch.device,
+    use_tta: bool = False,
+    tta_config: TTAConfig | None = None,
+    tta_scales: tuple[int, ...] = (480, 518, 560),
+    tta_hflip: bool = True,
+    tta_multi_crop: bool = False,
 ) -> tuple[dict[str, Any], np.ndarray, np.ndarray, np.ndarray]:
     """Evaluate model on dataloader and compute performance metrics."""
     model.eval()
@@ -100,15 +179,28 @@ def evaluate_model(
     all_preds: list[int] = []
     all_probs: list[float] = []
 
+    cfg: TTAConfig | None = None
+    if use_tta:
+        cfg = tta_config or TTAConfig(
+            scales=tta_scales,
+            hflip=tta_hflip,
+            multi_crop=tta_multi_crop,
+        )
+
     with torch.no_grad():
         for images, labels, _ in dataloader:
             images = images.to(device)
-            outputs = model(pixel_values=images)
-            logits = outputs.logits
-            probs = torch.softmax(logits, dim=1)
+            if cfg is not None:
+                probs, _ = predict_batch_with_tta(
+                    model, images, config=cfg, device=device
+                )
+            else:
+                outputs = model(pixel_values=images)
+                logits = outputs.logits
+                probs = torch.softmax(logits, dim=1)
 
             tb_probs = probs[:, LABEL_TO_ID["TB"]].cpu().numpy()
-            preds = torch.argmax(logits, dim=1).cpu().numpy()
+            preds = torch.argmax(probs, dim=1).cpu().numpy()
 
             all_targets.extend(labels.numpy().tolist())
             all_preds.extend(preds.tolist())
@@ -119,6 +211,16 @@ def evaluate_model(
     y_prob = np.array(all_probs)
 
     metrics = compute_metrics(y_true, y_pred, y_prob)
+    if cfg is not None:
+        metrics["tta"] = {
+            "enabled": True,
+            "scales": list(cfg.scales),
+            "hflip": cfg.hflip,
+            "multi_crop": cfg.multi_crop,
+            "crop_mode": cfg.crop_mode,
+            "num_views": cfg.num_views,
+            "aggregation": cfg.aggregation,
+        }
     return metrics, y_true, y_pred, y_prob
 
 
@@ -193,6 +295,7 @@ def _load_from_file(
     else:
         state_dict = checkpoint
     model.load_state_dict(state_dict)
+    model.to(device)
     return model
 
 
@@ -349,6 +452,11 @@ def predict_image(
     device: torch.device | None = None,
     target_size: tuple[int, int] | None = None,
     dual_representation: bool = True,
+    use_tta: bool = False,
+    tta_config: TTAConfig | None = None,
+    tta_scales: tuple[int, ...] = (480, 518, 560),
+    tta_hflip: bool = True,
+    tta_multi_crop: bool = False,
 ) -> dict[str, Any]:
     """Classify a single chest X-ray image file."""
     if device is None:
@@ -375,6 +483,7 @@ def predict_image(
         mask = generate_lung_mask(image)
         lung_isolated = cv2.bitwise_and(image, image, mask=mask)
         ch1 = normalize_xray(lung_isolated)
+        ch1[mask == 0] = 0.0
         edge_map = compute_high_pass_residual(image)
         ch2 = normalize_xray(edge_map)
         tensor = (
@@ -394,14 +503,32 @@ def predict_image(
             .to(device)
         )
 
+    cfg: TTAConfig | None = None
+    if use_tta:
+        cfg = tta_config or TTAConfig(
+            scales=tta_scales,
+            hflip=tta_hflip,
+            multi_crop=tta_multi_crop,
+        )
+
     model.eval()
     with torch.no_grad():
-        output = model(pixel_values=tensor)
-        probs = torch.softmax(output.logits, dim=1).squeeze(0).cpu().numpy()
+        if cfg is not None:
+            probs_t, tta_meta = predict_batch_with_tta(
+                model, tensor, config=cfg, device=device
+            )
+            probs = probs_t.squeeze(0).cpu().numpy()
+        else:
+            output = model(pixel_values=tensor)
+            logits = output.logits if hasattr(output, "logits") else output
+            probs = (
+                torch.softmax(logits, dim=1).squeeze(0).cpu().numpy()
+            )
+            tta_meta = None
         pred_id = int(np.argmax(probs))
 
     pred_label = ID_TO_LABEL[pred_id]
-    return {
+    result: dict[str, Any] = {
         "image_path": str(path),
         "label": pred_label,
         "probability": float(probs[pred_id]),
@@ -410,6 +537,9 @@ def predict_image(
             "TB": float(probs[LABEL_TO_ID["TB"]]),
         },
     }
+    if tta_meta is not None:
+        result["tta"] = tta_meta
+    return result
 
 
 def plot_confusion_matrix(
@@ -601,39 +731,52 @@ def save_evaluation_report(
         f"- **Model Architecture**: `{model_name}`",
         f"- **Evaluation Split**: `{split_name}`",
         f"- **Total Samples**: {metrics['sample_count']}",
-        "",
-        "## Summary Metrics",
-        "",
-        "| Metric | Value |",
-        "|---|---|",
-        f"| **Accuracy** | {metrics['accuracy']:.4f} ({acc_pct:.2f}%) |",
-        f"| **Precision (TB)** | {metrics['precision']:.4f} |",
-        f"| **Recall / Sensitivity (TB)** | {metrics['recall']:.4f} |",
-        f"| **Specificity (Normal)** | {specificity:.4f} |",
-        f"| **F1-Score** | {metrics['f1']:.4f} |",
-        f"| **ROC-AUC** | {metrics['roc_auc']:.4f} |",
-        "",
-        "## Confusion Matrix",
-        "",
-        "| | Predicted Normal | Predicted TB | Total True |",
-        "|---|---|---|---|",
-        f"| **True Normal** | {tn} (TN) | {fp} (FP) | {tn + fp} |",
-        f"| **True TB** | {fn} (FN) | {tp} (TP) | {fn + tp} |",
-        (
-            f"| **Total Predicted** | {tn + fn} | {fp + tp} | "
-            f"{metrics['sample_count']} |"
-        ),
-        "",
-        "## Classification Breakdown",
-        "",
-        "```text",
-        f"{report_text}",
-        "```",
-        "## Visualizations",
-        "",
-        f"- Confusion Matrix: `figures/{cm_fig_path.name}`",
-        f"- ROC Curve: `figures/{roc_fig_path.name}`",
     ]
+    tta_meta = metrics.get("tta")
+    if tta_meta and tta_meta.get("enabled"):
+        scales_str = ", ".join(str(s) for s in tta_meta.get("scales", []))
+        lines.append(
+            f"- **Test-Time Augmentation (TTA)**: Enabled "
+            f"({tta_meta.get('num_views')} views: scales=[{scales_str}], "
+            f"hflip={tta_meta.get('hflip')}, "
+            f"multi_crop={tta_meta.get('multi_crop')})"
+        )
+    lines.extend(
+        [
+            "",
+            "## Summary Metrics",
+            "",
+            "| Metric | Value |",
+            "|---|---|",
+            f"| **Accuracy** | {metrics['accuracy']:.4f} ({acc_pct:.2f}%) |",
+            f"| **Precision (TB)** | {metrics['precision']:.4f} |",
+            f"| **Recall / Sensitivity (TB)** | {metrics['recall']:.4f} |",
+            f"| **Specificity (Normal)** | {specificity:.4f} |",
+            f"| **F1-Score** | {metrics['f1']:.4f} |",
+            f"| **ROC-AUC** | {metrics['roc_auc']:.4f} |",
+            "",
+            "## Confusion Matrix",
+            "",
+            "| | Predicted Normal | Predicted TB | Total True |",
+            "|---|---|---|---|",
+            f"| **True Normal** | {tn} (TN) | {fp} (FP) | {tn + fp} |",
+            f"| **True TB** | {fn} (FN) | {tp} (TP) | {fn + tp} |",
+            (
+                f"| **Total Predicted** | {tn + fn} | {fp + tp} | "
+                f"{metrics['sample_count']} |"
+            ),
+            "",
+            "## Classification Breakdown",
+            "",
+            "```text",
+            f"{report_text}",
+            "```",
+            "## Visualizations",
+            "",
+            f"- Confusion Matrix: `figures/{cm_fig_path.name}`",
+            f"- ROC Curve: `figures/{roc_fig_path.name}`",
+        ]
+    )
     if history and history.get("train_loss"):
         lines.append(f"- Training Curves: `figures/{history_fig_path.name}`")
     with open(md_path, "w", encoding="utf-8") as f:

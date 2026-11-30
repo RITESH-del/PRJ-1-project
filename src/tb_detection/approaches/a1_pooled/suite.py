@@ -285,17 +285,22 @@ def _run_optuna_trial(
     opt = _setup_optimizer(model, tcfg)
     sched = _setup_scheduler(opt, max_epochs, trial_cfg.warmup_ratio)
     crit = _build_loss_fn(trial_cfg, train_ds, device)
+    scaler = torch.amp.GradScaler("cuda", enabled=(device.type == "cuda"))
     best_auc = 0.0
     for ep in range(max_epochs):
         model.train()
         for imgs, labels, _sids, _iids in train_loader:
             opt.zero_grad()
-            loss = crit(
-                model(pixel_values=imgs.to(device)).logits, labels.to(device)
-            )
-            loss.backward()
+            with torch.amp.autocast("cuda", enabled=(device.type == "cuda")):
+                loss = crit(
+                    model(pixel_values=imgs.to(device)).logits,
+                    labels.to(device),
+                )
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            opt.step()
+            scaler.step(opt)
+            scaler.update()
         sched.step()
         val_auc = _eval_val_auc(model, val_loader, device)
         best_auc = max(best_auc, val_auc)
@@ -310,10 +315,13 @@ def run_a1_optuna(
     *,
     n_trials: int = 20,
     max_epochs: int = 3,
+    max_train_samples: int | None = None,
     out_json: Path | None = None,
 ) -> dict[str, Any]:
     """Run validation-only Optuna search with <= 30% epoch budget + pruning."""
     cfg = ExperimentConfig.from_toml(cfg_path)
+    if max_train_samples is not None:
+        cfg.max_train_samples = max_train_samples
     val_res = validate_split_ref(cfg.split_ref_path)
     if not val_res.is_valid:
         raise RuntimeError(f"Split invalid: {val_res.errors}")

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -373,6 +374,10 @@ def _configure_dinov2_unfreezing(
         for name, param in model.named_parameters():
             param.requires_grad = "classifier" in name
         return
+    if train_top_k >= 99:
+        for param in model.parameters():
+            param.requires_grad = True
+        return
 
     num_layers = 12
     if hasattr(model, "dinov2") and hasattr(model.dinov2, "encoder"):
@@ -389,6 +394,57 @@ def _configure_dinov2_unfreezing(
             or any(name.startswith(p) for p in unfreeze_prefixes)
         )
         param.requires_grad = is_target
+
+
+_BLOCK_PATTERNS = (
+    re.compile(r"^((?:model\.)?(?:stages|layers)\.(\d+)\.blocks\.(\d+)\.)"),
+    re.compile(
+        r"^((?:backbone\.)?features\.denseblock(\d+)\.denselayer(\d+)\.)"
+    ),
+    re.compile(r"^((?:model\.)?layer(\d+)\.(\d+)\.)"),
+)
+
+
+def _configure_generic_unfreezing(
+    model: nn.Module, train_top_k: int, freeze_backbone: bool
+) -> None:
+    """Freeze backbone except head and top-K blocks for CNN/Swin models."""
+    if freeze_backbone or train_top_k >= 99:
+        return
+    if train_top_k <= 0:
+        if hasattr(model, "freeze_backbone"):
+            model.freeze_backbone()  # type: ignore[operator]
+        return
+
+    blocks: list[tuple[tuple[int, int], str]] = []
+    seen: set[str] = set()
+    for name, _ in model.named_parameters():
+        for pat in _BLOCK_PATTERNS:
+            match = pat.match(name)
+            if match:
+                prefix = match.group(1)
+                if prefix not in seen:
+                    seen.add(prefix)
+                    blocks.append(
+                        ((int(match.group(2)), int(match.group(3))), prefix)
+                    )
+                break
+
+    if not blocks:
+        return
+    blocks.sort(key=lambda item: item[0])
+    keep = tuple(p for _, p in blocks[-train_top_k:])
+    head_keys = (
+        "classifier.",
+        "head.",
+        "model.head.",
+        "model.norm.",
+        "norm5.",
+    )
+    for name, param in model.named_parameters():
+        param.requires_grad = any(
+            k in name for k in head_keys
+        ) or name.startswith(keep)
 
 
 def build_model(
@@ -410,12 +466,14 @@ def build_model(
             pretrained=use_default,
             freeze_backbone=freeze_backbone,
         )
+        _configure_generic_unfreezing(model, train_top_k, freeze_backbone)
     elif is_densenet_model(model_name):
         model = DenseNet121Classifier(
             num_labels=num_labels,
             pretrained=use_default,
             freeze_backbone=freeze_backbone,
         )
+        _configure_generic_unfreezing(model, train_top_k, freeze_backbone)
     elif is_timm_model(model_name):
         model = TimmClassifier(
             model_name=model_name,
@@ -423,6 +481,7 @@ def build_model(
             pretrained=use_default,
             freeze_backbone=freeze_backbone,
         )
+        _configure_generic_unfreezing(model, train_top_k, freeze_backbone)
     else:
         model = AutoModelForImageClassification.from_pretrained(
             model_name,

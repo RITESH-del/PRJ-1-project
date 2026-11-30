@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import tomllib
 from pathlib import Path
 from typing import Annotated, Optional
 
@@ -203,6 +204,31 @@ def train_command(
             overrides[key] = val
 
     try:
+        if config is not None and config.is_file():
+            raw_toml = tomllib.loads(config.read_text(encoding="utf-8"))
+            if "experiment" in raw_toml or (
+                "run_id" in raw_toml and "approach" in raw_toml
+            ):
+                from tb_detection.core.tracking.registry import (
+                    build_results_index,
+                )
+                from tb_detection.core.train.approach_runner import (
+                    ExperimentConfig,
+                    run_experiment,
+                )
+
+                ecfg = ExperimentConfig.from_toml(config)
+                if epochs is not None:
+                    ecfg.epochs = epochs
+                if batch_size is not None:
+                    ecfg.batch_size = batch_size
+                if seed is not None:
+                    ecfg.seed = seed
+                metrics = run_experiment(ecfg)
+                build_results_index(ecfg.results_root)
+                typer.echo(json.dumps(metrics, indent=2))
+                return
+
         mcfg = load_model_config(config, overrides=overrides)
         tcfg = TrainConfig(
             data_dir=mcfg.data_dir,

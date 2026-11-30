@@ -31,6 +31,7 @@ from tb_detection.core.eval.harness import RunMetadata, evaluate_run
 from tb_detection.core.eval.metrics import PREDICTIONS_CSV_COLUMNS
 from tb_detection.core.models.registry import LABEL_TO_ID, build_model
 from tb_detection.core.tracking.registry import ensure_run_dir
+from tb_detection.core.train.domain import DANNHelper, GroupDROState
 from tb_detection.core.train.seeding import (
     make_generator,
     seed_worker,
@@ -91,6 +92,7 @@ class ExperimentConfig:
     contaminated_sources: tuple[str, ...] = ()
     reproduction_status: str = "original"
     max_train_samples: int | None = None
+    source_config_path: str | None = None
     extra: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
@@ -136,6 +138,7 @@ class ExperimentConfig:
                 exp.get("reproduction_status", "original")
             ),
             max_train_samples=exp.get("max_train_samples"),
+            source_config_path=str(toml_path),
             extra=dict(raw),
         )
 
@@ -262,7 +265,7 @@ def _resolve_depth_flags(depth: str) -> tuple[bool, int]:
         return False, 2
     if depth == "last4":
         return False, 4
-    return False, 12
+    return False, 99
 
 
 def _resolve_tmode(cfg: ExperimentConfig) -> str:
@@ -568,6 +571,30 @@ def _build_loss_fn(
     return nn.CrossEntropyLoss(weight=w)
 
 
+def _init_domain_helpers(
+    cfg: ExperimentConfig,
+    model: nn.Module,
+    train_ds: ManifestSplitDataset,
+    optimizer: torch.optim.Optimizer,
+    device: torch.device,
+) -> tuple[DANNHelper | None, GroupDROState | None]:
+    n_domains = max(1, len(train_ds.source_to_idx))
+    dann: DANNHelper | None = None
+    group_dro: GroupDROState | None = None
+    if cfg.domain_technique == "dann" and n_domains > 1:
+        dann = DANNHelper(model, n_domains, device)
+        if dann.enabled:
+            optimizer.add_param_group(
+                {
+                    "params": list(dann.head.parameters()),
+                    "lr": cfg.learning_rate,
+                }
+            )
+    elif cfg.domain_technique == "group_dro" and n_domains > 1:
+        group_dro = GroupDROState(n_domains, device)
+    return dann, group_dro
+
+
 def _train_epochs(
     cfg: ExperimentConfig,
     model: nn.Module,
@@ -589,6 +616,9 @@ def _train_epochs(
         epochs=cfg.epochs,
     )
     optimizer = _setup_optimizer(model, tcfg)
+    dann, group_dro = _init_domain_helpers(
+        cfg, model, train_ds, optimizer, device
+    )
     scheduler = _setup_scheduler(optimizer, cfg.epochs, cfg.warmup_ratio)
     criterion = _build_loss_fn(cfg, train_ds, device)
     scaler = torch.amp.GradScaler("cuda", enabled=(device.type == "cuda"))
@@ -606,52 +636,65 @@ def _train_epochs(
 
     no_imp = 0
     t0 = time.time()
-    for epoch in range(start_epoch, cfg.epochs):
-        model.train()
-        running_loss = 0.0
-        for imgs, labels, _sids, _iids in train_loader:
-            lbl_d = labels.to(device)
-            optimizer.zero_grad()
-            with torch.amp.autocast("cuda", enabled=(device.type == "cuda")):
-                logits = model(pixel_values=imgs.to(device)).logits
-                loss = criterion(logits, lbl_d)
-            scaler.scale(loss).backward()
-            scaler.unscale_(optimizer)
-            nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            scaler.step(optimizer)
-            scaler.update()
-            running_loss += float(loss.item()) * len(lbl_d)
-        scheduler.step()
-        tr_loss = running_loss / max(1, len(train_ds))
+    try:
+        for epoch in range(start_epoch, cfg.epochs):
+            model.train()
+            running_loss = 0.0
+            alpha_dann = float(epoch + 1) / max(1, cfg.epochs)
+            for imgs, labels, sids, _iids in train_loader:
+                lbl_d = labels.to(device)
+                sid_d = sids.to(device)
+                optimizer.zero_grad()
+                with torch.amp.autocast(
+                    "cuda", enabled=(device.type == "cuda")
+                ):
+                    logits = model(pixel_values=imgs.to(device)).logits
+                    if group_dro is not None:
+                        loss = group_dro.loss(logits, lbl_d, sid_d)
+                    else:
+                        loss = criterion(logits, lbl_d)
+                    if dann is not None and dann.enabled:
+                        loss = loss + dann.domain_loss(sid_d, alpha=alpha_dann)
+                scaler.scale(loss).backward()
+                scaler.unscale_(optimizer)
+                nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                scaler.step(optimizer)
+                scaler.update()
+                running_loss += float(loss.item()) * len(lbl_d)
+            scheduler.step()
+            tr_loss = running_loss / max(1, len(train_ds))
 
-        val_auc = _eval_val_auc(model, val_loader, device)
-        if val_auc > best_auc + 1e-4:
-            best_auc = val_auc
-            no_imp = 0
-            torch.save({"model_state_dict": model.state_dict()}, best_ckpt)
-        else:
-            no_imp += 1
+            val_auc = _eval_val_auc(model, val_loader, device)
+            if val_auc > best_auc + 1e-4:
+                best_auc = val_auc
+                no_imp = 0
+                torch.save({"model_state_dict": model.state_dict()}, best_ckpt)
+            else:
+                no_imp += 1
 
-        torch.save(
-            {
-                "epoch": epoch + 1,
-                "model_state_dict": model.state_dict(),
-                "optimizer_state_dict": optimizer.state_dict(),
-                "best_auc": best_auc,
-            },
-            last_ckpt,
-        )
-        _append_log_and_status(
-            run_dir,
-            cfg,
-            epoch + 1,
-            tr_loss,
-            val_auc,
-            time.time() - t0,
-            start_epoch,
-        )
-        if no_imp >= cfg.patience:
-            break
+            torch.save(
+                {
+                    "epoch": epoch + 1,
+                    "model_state_dict": model.state_dict(),
+                    "optimizer_state_dict": optimizer.state_dict(),
+                    "best_auc": best_auc,
+                },
+                last_ckpt,
+            )
+            _append_log_and_status(
+                run_dir,
+                cfg,
+                epoch + 1,
+                tr_loss,
+                val_auc,
+                time.time() - t0,
+                start_epoch,
+            )
+            if no_imp >= cfg.patience:
+                break
+    finally:
+        if dann is not None:
+            dann.close()
 
     if best_ckpt.is_file():
         ckpt = torch.load(best_ckpt, map_location=device, weights_only=False)
@@ -777,6 +820,11 @@ def run_experiment(cfg: ExperimentConfig) -> dict[str, Any]:
         writer.writeheader()
         writer.writerows(all_pred_rows)
 
+    cmd_str = (
+        f"tb train --config {cfg.source_config_path}"
+        if cfg.source_config_path
+        else f"tb train --config configs/{cfg.run_id}.toml"
+    )
     meta = RunMetadata(
         run_id=cfg.run_id,
         approach=cfg.approach,
@@ -790,7 +838,7 @@ def run_experiment(cfg: ExperimentConfig) -> dict[str, Any]:
         train_sources=tuple(sorted({str(r["source"]) for r in train_ds.rows})),
         test_sources=tuple(sorted({str(r["source"]) for r in test_ds.rows})),
         config_hash=cfg_hash,
-        command=f"tb train --config configs/{cfg.run_id}.toml",
+        command=cmd_str,
         contaminated_sources=cfg.contaminated_sources,
         reproduction_status=cfg.reproduction_status,
         n_bootstrap=cfg.n_bootstrap,

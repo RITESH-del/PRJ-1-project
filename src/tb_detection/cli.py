@@ -410,26 +410,86 @@ def embed_command(
         Optional[Path],
         typer.Option("--config", help="TOML configuration file."),
     ] = None,
+    model_tag: Annotated[
+        str,
+        typer.Option(
+            "--model-tag", help="Foundation spec tag (e.g. xrv_chex)."
+        ),
+    ] = "xrv_chex",
+    split_ref: Annotated[
+        Path,
+        typer.Option("--split", help="Split reference JSON path."),
+    ] = Path("data/v2/splits/pooled_s42/split_ref.json"),
+    cache_dir: Annotated[
+        Path,
+        typer.Option("--cache-dir", help="Embedding cache output folder."),
+    ] = Path("results/a3_foundation/_cache"),
 ) -> None:
-    """Cache embeddings for linear probes and zero-shot (Phase 4 stub)."""
-    typer.echo(
-        f"Embedding cache command ready (config={config}). "
-        "Full implementation scheduled in Phase 4 (Approach 3)."
+    """Extract and cache frozen embeddings for Phase 4 and Phase 6."""
+    from tb_detection.approaches.a3_foundation.suite import (
+        A3_FOUNDATION_MODELS,
+        extract_manifest_embeddings,
     )
+
+    try:
+        if config is not None and config.is_file():
+            raw = tomllib.loads(config.read_text(encoding="utf-8"))
+            emb_cfg = raw.get("embed", raw)
+            model_tag = str(emb_cfg.get("model_tag", model_tag))
+            split_ref = Path(emb_cfg.get("split_ref_path", split_ref))
+            cache_dir = Path(emb_cfg.get("cache_dir", cache_dir))
+        specs = {s.tag: s for s in A3_FOUNDATION_MODELS}
+        if model_tag not in specs:
+            raise ValueError(
+                f"Unknown model_tag '{model_tag}'. Choices: {sorted(specs)}"
+            )
+        out = extract_manifest_embeddings(
+            specs[model_tag], split_ref, cache_dir / f"{model_tag}.npz"
+        )
+        typer.echo(
+            json.dumps({"cache_path": str(out), "model_tag": model_tag})
+        )
+    except Exception as exc:
+        _fail(exc, code=2)
 
 
 @app.command("ensemble")
 def ensemble_command(
     config: Annotated[
-        Optional[Path],
-        typer.Option("--config", help="TOML configuration file."),
-    ] = None,
+        Path,
+        typer.Option("--config", help="Ensemble TOML configuration file."),
+    ],
 ) -> None:
-    """Build one ensemble from saved predictions.csv (Phase 6 stub)."""
-    typer.echo(
-        f"Ensemble command ready (config={config}). "
-        "Full implementation scheduled in Phase 6 (Approach 5)."
+    """Build one ensemble strictly from saved predictions.csv or caches."""
+    from tb_detection.approaches.a5_ensemble.suite import (
+        build_a5_summary,
+        run_embedding_gbdt_ensemble,
+        run_prediction_ensemble,
     )
+    from tb_detection.core.tracking.registry import build_results_index
+
+    try:
+        raw = tomllib.loads(config.read_text(encoding="utf-8"))
+        ens = raw.get("ensemble", raw)
+        run_id = str(ens["run_id"])
+        combiner = str(ens["combiner"])
+        split_ref = Path(ens["split_ref_path"])
+        results_root = Path(ens.get("results_root", "results"))
+        if combiner == "E5_embedding_gbdt":
+            caches = [Path(p) for p in ens["cache_paths"]]
+            metrics = run_embedding_gbdt_ensemble(
+                run_id, caches, split_ref, results_root
+            )
+        else:
+            members = [Path(p) for p in ens["member_dirs"]]
+            metrics = run_prediction_ensemble(
+                run_id, combiner, members, split_ref, results_root
+            )
+        build_a5_summary(results_root)
+        build_results_index(results_root)
+        typer.echo(json.dumps(metrics, indent=2))
+    except Exception as exc:
+        _fail(exc, code=2)
 
 
 @app.command("report")
@@ -443,27 +503,12 @@ def report_command(
         typer.Option("--out", help="Output markdown report path."),
     ] = Path("docs/final_report.md"),
 ) -> None:
-    """Generate summary markdown table from ``results_index.json``."""
+    """Generate full Section 16.1 report from ``results_index.json``."""
+    from tb_detection.core.eval.report_builder import generate_final_report
     from tb_detection.core.tracking.registry import build_results_index
 
-    idx = build_results_index(results_dir)
-    lines = [
-        "# TB Detection Results Summary (Auto-Generated)",
-        "",
-        "Research use only — not a diagnostic device.",
-        "",
-        "| Run ID | Approach | Model | Scheme | Accuracy | ROC-AUC |",
-        "| :--- | :--- | :--- | :--- | ---: | ---: |",
-    ]
-    for r in idx["runs"]:
-        acc = r["overall"].get("accuracy", {}).get("value", 0.0)
-        auc = r["overall"].get("roc_auc", {}).get("value", 0.0)
-        lines.append(
-            f"| {r['run_id']} | {r['approach']} | {r['model']} | "
-            f"{r['scheme']} | {acc:.4f} | {auc:.4f} |"
-        )
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    build_results_index(results_dir)
+    generate_final_report(results_dir, out)
     typer.echo(f"Wrote report to {out}")
 
 

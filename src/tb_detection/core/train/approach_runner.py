@@ -30,6 +30,7 @@ from tb_detection.core.eval.explainability import generate_cam_overlay
 from tb_detection.core.eval.harness import RunMetadata, evaluate_run
 from tb_detection.core.eval.metrics import PREDICTIONS_CSV_COLUMNS
 from tb_detection.core.models.registry import LABEL_TO_ID, build_model
+from tb_detection.core.models.vlm import CLIP_MEAN, CLIP_STD, is_openclip_model
 from tb_detection.core.tracking.registry import ensure_run_dir
 from tb_detection.core.train.domain import DANNHelper, GroupDROState
 from tb_detection.core.train.seeding import (
@@ -216,6 +217,12 @@ class ManifestSplitDataset(Dataset[tuple[torch.Tensor, int, int, str]]):
             mean = np.array(IMAGENET_MEAN, dtype=np.float32)[:, None, None]
             std = np.array(IMAGENET_STD, dtype=np.float32)[:, None, None]
             return (rgb - mean) / std
+        if self.transform_mode == "clip_rgb":
+            base = img.astype(np.float32) / 255.0
+            rgb = np.stack([base, base, base], axis=0)
+            mean = np.array(CLIP_MEAN, dtype=np.float32)[:, None, None]
+            std = np.array(CLIP_STD, dtype=np.float32)[:, None, None]
+            return (rgb - mean) / std
         if self.transform_mode in {"otsu_oct15", "otsu_nov21", "lung_seg_v1"}:
             return apply_transform_mode(
                 img, transform_mode=self.transform_mode, normalize=True
@@ -276,6 +283,8 @@ def _resolve_tmode(cfg: ExperimentConfig) -> str:
         return "xrv_standard"
     if "dinov2" in lower:
         return "otsu_nov21"
+    if is_openclip_model(cfg.model_name):
+        return "clip_rgb"
     return "imagenet_rgb"
 
 

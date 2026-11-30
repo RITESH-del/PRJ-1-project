@@ -228,6 +228,13 @@ def is_xrv_model(model_name: str) -> bool:
     )
 
 
+def is_openclip_model(model_name: str) -> bool:
+    """Check if model name indicates an OpenCLIP/BiomedCLIP backbone."""
+    from tb_detection.core.models.vlm import is_openclip_model as _is_oc
+
+    return _is_oc(model_name)
+
+
 def is_densenet_model(model_name: str) -> bool:
     """Check if model name indicates a DenseNet121 architecture."""
     if is_xrv_model(model_name):
@@ -482,6 +489,15 @@ def build_model(
             freeze_backbone=freeze_backbone,
         )
         _configure_generic_unfreezing(model, train_top_k, freeze_backbone)
+    elif is_openclip_model(model_name):
+        from tb_detection.core.models.vlm import OpenCLIPClassifier
+
+        model = OpenCLIPClassifier(
+            model_name=model_name,
+            num_labels=num_labels,
+            freeze_backbone=freeze_backbone,
+            train_top_k=train_top_k,
+        )
     else:
         model = AutoModelForImageClassification.from_pretrained(
             model_name,

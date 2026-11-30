@@ -26,6 +26,7 @@ dependencies = [
     "torchxrayvision>=1.5.7",
     "transformers>=5.19.0",
     "typer>=0.15",
+    "umap-learn>=0.6.0",
     "xgboost>=3.4.1",
 ]
 

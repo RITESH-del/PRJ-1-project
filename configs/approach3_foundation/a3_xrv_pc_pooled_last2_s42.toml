@@ -1,0 +1,26 @@
+[experiment]
+run_id = "a3_xrv_pc_pooled_last2_s42"
+approach = "a3_foundation"
+split_ref_path = "data/v2/splits/pooled_s42/split_ref.json"
+results_root = "results"
+model_name = "xrv/densenet121-res224-pc"
+pretraining = "cxr_padchest"
+transform_mode = "auto"
+augmentation = "clahe"
+finetune_depth = "last2"
+loss_type = "ce_weighted"
+source_balanced_sampling = true
+domain_technique = "baseline"
+epochs = 6
+batch_size = 64
+learning_rate = 0.0003
+backbone_lr = 3e-05
+layer_decay = 0.75
+warmup_ratio = 0.05
+weight_decay = 0.05
+patience = 5
+target_size = [224, 224]
+num_workers = 2
+seed = 42
+n_bootstrap = 300
+contaminated_sources = []

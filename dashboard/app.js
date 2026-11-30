@@ -63,6 +63,11 @@
     return v;
   }
 
+  function matchApproach(runApp, tabKey) {
+    const s = String(runApp || "");
+    return s === tabKey || s.startsWith(tabKey + "_");
+  }
+
   function isPooled(run) {
     return (run.scheme || "").startsWith("pooled");
   }
@@ -87,7 +92,7 @@
     Object.entries(byApp).forEach(([app, list]) => {
       const hasPooled = list.some(isPooled);
       const hasCross = list.some((r) => !isPooled(r));
-      if (hasPooled && !hasCross && app === "a1") {
+      if (hasPooled && !hasCross && matchApproach(app, "a1")) {
         flags.push(`Approach 1 shows pooled metrics only; pair with Approach 2 cross-site results before making generalization claims.`);
       }
       list.forEach((r) => {
@@ -165,9 +170,9 @@
 
   function renderOverview(runs, errors, statuses) {
     const cards = Object.entries(APPROACH_META).map(([app, meta]) => {
-      const appRuns = runs.filter((r) => r.approach === app);
-      const blocked = statuses.find((s) => s.approach === app && s.state === "blocked");
-      const running = statuses.find((s) => s.approach === app && s.state === "running");
+      const appRuns = runs.filter((r) => matchApproach(r.approach, app));
+      const blocked = statuses.find((s) => matchApproach(s.approach, app) && s.state === "blocked");
+      const running = statuses.find((s) => matchApproach(s.approach, app) && s.state === "running");
       let statusLabel = "not_started";
       if (blocked) statusLabel = "blocked";
       else if (running) statusLabel = "running";
@@ -203,7 +208,7 @@
   }
 
   function renderLeaderboard(runs) {
-    const filtered = runs.filter((r) => state.filterApproach === "all" || r.approach === state.filterApproach);
+    const filtered = runs.filter((r) => state.filterApproach === "all" || matchApproach(r.approach, state.filterApproach));
     const sorted = [...filtered].sort((a, b) => {
       const av = a.overall?.[state.sortCol]?.value ?? -1;
       const bv = b.overall?.[state.sortCol]?.value ?? -1;
@@ -242,7 +247,7 @@
   }
 
   function renderApproachPage(app, runs) {
-    const list = runs.filter((r) => r.approach === app);
+    const list = runs.filter((r) => matchApproach(r.approach, app));
     const meta = APPROACH_META[app];
     const details = state.index.run_details || {};
     const curveItems = list.slice(0, 5).map((r) => ({ run_id: r.run_id, roc: details[r.run_id]?.curves?.roc, pr: details[r.run_id]?.curves?.pr })).filter((x) => x.roc);

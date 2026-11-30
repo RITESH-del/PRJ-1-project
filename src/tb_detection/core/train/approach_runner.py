@@ -549,18 +549,26 @@ def _build_datasets_and_loaders(
     sampler = _make_sampler(
         train_ds, source_balanced=cfg.source_balanced_sampling
     )
+    nw = max(0, int(cfg.num_workers))
     train_loader = DataLoader(
         train_ds,
         batch_size=cfg.batch_size,
         sampler=sampler,
         shuffle=(sampler is None),
-        num_workers=cfg.num_workers,
+        num_workers=nw,
+        persistent_workers=(nw > 0),
         worker_init_fn=seed_worker,
         generator=make_generator(cfg.seed),
         pin_memory=(device.type == "cuda"),
     )
+    vnw = min(2, nw)
     val_loader = DataLoader(
-        val_ds, batch_size=cfg.batch_size, shuffle=False, num_workers=0
+        val_ds,
+        batch_size=cfg.batch_size,
+        shuffle=False,
+        num_workers=vnw,
+        persistent_workers=(vnw > 0),
+        pin_memory=(device.type == "cuda"),
     )
     return train_ds, val_ds, test_ds, train_loader, val_loader
 

@@ -1,0 +1,110 @@
+# Base configuration for TB Detection Model (shared across all approaches).
+# Relative paths are resolved from the repository root / config directory.
+
+[dataset]
+input_dir = "data/raw"
+output_dir = "data/processed"
+seed = 42
+target_size = [518, 518]
+manifest_filename = "manifest.csv"
+archive_glob = "*.zip"
+train_archives = []
+validation_archives = []
+test_archives = []
+
+[dataset.split_ratios]
+train = 0.70
+val = 0.15
+test = 0.15
+
+[dataset.label_mapping]
+# Canonical binary task: Normal = 0, TB = 1.
+# See docs/label_mapping.md for detailed source provenance and confounder audit.
+normal_label = "Normal"
+tb_label = "TB"
+normal_id = 0
+tb_id = 1
+tb_directory_names = ["tb"]
+normal_directory_names = ["normal", "healthy"]
+tb_filename_suffix = "1"
+normal_filename_suffix = "0"
+
+[dataset.label_mapping.sources.nih]
+archive = "nih.zip"
+description = "Synthetically paired archive (NIH ChestX-ray14 Healthy + Belarus/NIAID TB)"
+normal_pattern = "^\\d{8}_\\d+$"
+normal_origin = "NIH ChestX-ray14 (3,500 film scans; directory Healthy/)"
+tb_pattern = "^P\\d+C\\d+X\\d+$"
+tb_origin = "Belarus / NIAID TB Portal (3,500 digital scans; directory TB/)"
+confounder_hazard = "100% source-label confounding between NIH Normal and Belarus TB inside nih.zip"
+
+[dataset.label_mapping.sources.shenzhen]
+archive = "shenzen.zip"
+description = "Shenzhen No. 3 People's Hospital (662 images)"
+filename_prefix = "CHNCXR_"
+normal_rule = "Suffix _0 -> Normal (0)"
+tb_rule = "Suffix _1 -> TB (1)"
+
+[dataset.label_mapping.sources.montgomery]
+archive = "mont_139.zip"
+description = "Montgomery County DHHS (138 images)"
+filename_prefix = "MCUCXR_"
+normal_rule = "Suffix _0 -> Normal (0)"
+tb_rule = "Suffix _1 -> TB (1)"
+
+[preprocessing]
+minimum_image_size = [50, 50]
+minimum_image_mean = 5.0
+roi_mode = "anatomical"
+roi_height_fraction = [0.02, 0.98]
+roi_width_fraction = [0.02, 0.98]
+median_blur_kernel = 0
+bilateral_filter = true
+bilateral_d = 5
+bilateral_sigma_color = 30.0
+bilateral_sigma_space = 30.0
+clahe_clip_limit = 1.5
+clahe_tile_grid_size = [16, 16]
+transform_mode = "otsu_nov21"
+mask_mode = "otsu_nov21"
+
+[model]
+name = "facebook/dinov2-small"
+data_dir = "data/processed"
+output_dir = "models/dinov2"
+report_dir = "reports"
+results_dir = "results"
+target_size = [518, 518]
+transform_mode = "otsu_nov21"
+mask_mode = "otsu_nov21"
+epochs = 5
+batch_size = 32
+learning_rate = 0.0001
+backbone_lr = 0.00001
+warmup_ratio = 0.05
+layer_decay = 0.75
+weight_decay = 0.05
+label_smoothing = 0.05
+freeze_backbone = false
+train_top_k = 2
+patience = 8
+monitor_metric = "val_auc"
+auto_class_weights = false
+device = "auto"
+seed = 42
+num_workers = 2
+dual_representation = true
+deterministic = false
+
+[eval]
+val_split = "val"
+test_split = "test"
+n_bootstrap = 1000
+confidence_level = 0.95
+threshold_method = "youden"
+who_target_sensitivity = 0.95
+
+[logging]
+level = "INFO"
+scan_log_interval = 1000
+process_log_interval = 100

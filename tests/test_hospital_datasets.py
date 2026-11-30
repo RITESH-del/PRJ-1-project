@@ -30,11 +30,18 @@ from tb_detection_model.data.validate_processed import validate_dataset
 runner = CliRunner()
 
 
-def _synthetic_png_bytes(base_intensity: int, delta: int = 25) -> bytes:
+def _synthetic_png_bytes(
+    base_intensity: int, delta: int = 25, variant: int = 0
+) -> bytes:
     """Generate distinct synthetic chest X-ray image bytes."""
-    img = np.full((80, 100), base_intensity, dtype=np.uint8)
-    img[20:60, 30:70] = min(base_intensity + delta, 255)
-    img[30:50, 40:60] = max(base_intensity - 15, 10)
+    rng = np.random.default_rng(variant + 1000)
+    grid = rng.integers(
+        max(10, base_intensity - 40),
+        min(250, base_intensity + 40),
+        size=(8, 10),
+        dtype=np.uint8,
+    )
+    img = cv2.resize(grid, (100, 80), interpolation=cv2.INTER_CUBIC)
     success, encoded = cv2.imencode(".png", img)
     assert success
     return encoded.tobytes()
@@ -76,9 +83,12 @@ def _create_hospital_archive(
 
                 base_val = 25 + hosp_offset + (idx * 7 + img_idx * 5) % 50
                 entry_name = f"dataset/{label}/{fname}"
+                variant = (hosp_offset // 10) * 13 + idx * 3 + img_idx
                 archive.writestr(
                     entry_name,
-                    _synthetic_png_bytes(base_val, delta=15 + img_idx * 5),
+                    _synthetic_png_bytes(
+                        base_val, delta=15 + img_idx * 5, variant=variant
+                    ),
                 )
 
 
@@ -267,7 +277,10 @@ def test_validator_detects_zero_hospital_patient_leaks(
     out_dir = hospital_raw_dir.parent / "out_validated"
     build_dataset(hospital_raw_dir, out_dir, seed=42)
 
-    res = validate_dataset(processed_dir=out_dir)
+    res = validate_dataset(
+        processed_dir=out_dir,
+        report_path=hospital_raw_dir.parent / "validation_report.txt",
+    )
     assert res.is_valid is True
     assert len(res.errors) == 0
     assert len(res.patient_leaks) == 0

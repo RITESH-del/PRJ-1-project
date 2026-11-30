@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -502,7 +503,12 @@ def config_validate_command(
 def _run_k8s_gpu_job(cmd_args: list[str]) -> None:
     """Launch training inside an NVIDIA H200 MIG GPU pod on Kubernetes."""
     pod_name = f"tb-train-{uuid.uuid4().hex[:8]}"
-    namespace = "dgx-s-bmu-soet-240609-restricted"
+    namespace = os.environ.get("TB_K8S_NAMESPACE", "default")
+    home_dir = os.environ.get("HOME", str(Path.home()))
+    workspace = os.environ.get("TB_WORKSPACE", str(Path.cwd()))
+    hf_home = os.environ.get(
+        "HF_HOME", str(Path(home_dir) / ".cache/huggingface")
+    )
     bin_path = Path(sys.executable).parent / "tb-detection-model"
     full_cmd = [str(bin_path), "model", "train"] + cmd_args
 
@@ -515,7 +521,7 @@ def _run_k8s_gpu_job(cmd_args: list[str]) -> None:
             "volumes": [
                 {
                     "name": "home-dir",
-                    "hostPath": {"path": "/home/dgx-s-bmu-soet-240609"},
+                    "hostPath": {"path": home_dir},
                 },
                 {"name": "dshm", "emptyDir": {"medium": "Memory"}},
             ],
@@ -523,28 +529,16 @@ def _run_k8s_gpu_job(cmd_args: list[str]) -> None:
                 {
                     "name": "trainer",
                     "image": "nvidia/cuda:12.4.1-base-ubuntu22.04",
-                    "workingDir": (
-                        "/home/dgx-s-bmu-soet-240609/projects/"
-                        "TB_Detection_Model"
-                    ),
+                    "workingDir": workspace,
                     "command": full_cmd,
                     "env": [
                         {"name": "PYTHONUNBUFFERED", "value": "1"},
-                        {
-                            "name": "HOME",
-                            "value": "/home/dgx-s-bmu-soet-240609",
-                        },
+                        {"name": "HOME", "value": home_dir},
                         {
                             "name": "MPLCONFIGDIR",
                             "value": "/tmp/matplotlib",
                         },
-                        {
-                            "name": "HF_HOME",
-                            "value": (
-                                "/home/dgx-s-bmu-soet-240609/.cache/"
-                                "huggingface"
-                            ),
-                        },
+                        {"name": "HF_HOME", "value": hf_home},
                         {"name": "OMP_NUM_THREADS", "value": "4"},
                         {"name": "OPENBLAS_NUM_THREADS", "value": "4"},
                         {"name": "MKL_NUM_THREADS", "value": "4"},
@@ -553,7 +547,7 @@ def _run_k8s_gpu_job(cmd_args: list[str]) -> None:
                     "volumeMounts": [
                         {
                             "name": "home-dir",
-                            "mountPath": "/home/dgx-s-bmu-soet-240609",
+                            "mountPath": home_dir,
                         },
                         {"name": "dshm", "mountPath": "/dev/shm"},
                     ],
@@ -762,6 +756,8 @@ def _run_post_train_eval(
         split=split,
         dual_representation=train_cfg.dual_representation,
         target_size=train_cfg.target_size,
+        transform_mode=train_cfg.transform_mode,
+        mask_mode=train_cfg.mask_mode,
     )
     loader = DataLoader(
         ds,
@@ -971,11 +967,20 @@ def train_command(
         auto_class_weights=model_cfg.auto_class_weights,
         pos_weight=model_cfg.pos_weight,
         backbone_lr=model_cfg.backbone_lr,
+        layer_decay=model_cfg.layer_decay,
+        warmup_ratio=model_cfg.warmup_ratio,
+        weight_decay=model_cfg.weight_decay,
+        label_smoothing=model_cfg.label_smoothing,
+        monitor_metric=model_cfg.monitor_metric,
         augment=model_cfg.augment,
         device=model_cfg.device,
         num_workers=model_cfg.num_workers,
         seed=model_cfg.seed,
         dual_representation=model_cfg.dual_representation,
+        transform_mode=model_cfg.transform_mode,
+        mask_mode=model_cfg.mask_mode,
+        target_size=model_cfg.target_size,
+        deterministic=model_cfg.deterministic,
         pretrained_weights=model_cfg.pretrained_weights,
     )
 
@@ -1112,6 +1117,20 @@ def evaluate_command(
             help="Include spatial crops in TTA views.",
         ),
     ] = False,
+    transform_mode: Annotated[
+        Optional[str],
+        typer.Option(
+            "--transform-mode",
+            help="Versioned transform mode (otsu_oct15, otsu_nov21, etc.).",
+        ),
+    ] = None,
+    target_size: Annotated[
+        Optional[int],
+        typer.Option(
+            "--target-size",
+            help="Optional square resize dimension for evaluation.",
+        ),
+    ] = None,
 ) -> None:
     """Evaluate a model on a dataset split and output metrics."""
     try:
@@ -1126,8 +1145,13 @@ def evaluate_command(
             hf_token=hf_token,
             revision=revision,
         )
+        size_pair = (target_size, target_size) if target_size else None
         dataset = TBDataset(
-            data_dir, split=split, dual_representation=dual_representation
+            data_dir,
+            split=split,
+            dual_representation=dual_representation,
+            target_size=size_pair,
+            transform_mode=transform_mode,
         )
         dataloader = DataLoader(
             dataset, batch_size=batch_size, shuffle=False

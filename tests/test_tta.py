@@ -256,6 +256,7 @@ def test_cli_predict_with_tta(
 
 def test_cli_evaluate_with_tta(
     dummy_dataset_dir: Path,
+    tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Test CLI model evaluate with --tta."""
@@ -266,6 +267,7 @@ def test_cli_evaluate_with_tta(
         lambda **kwargs: model,
     )
 
+    report_dir = tmp_path / "reports"
     result = RUNNER.invoke(
         app,
         [
@@ -273,6 +275,8 @@ def test_cli_evaluate_with_tta(
             "evaluate",
             "--data-dir",
             str(dummy_dataset_dir),
+            "--report-dir",
+            str(report_dir),
             "--split",
             "val",
             "--tta",
@@ -284,3 +288,4 @@ def test_cli_evaluate_with_tta(
     )
     assert result.exit_code == 0
     assert '"num_views": 4' in result.output
+    assert (report_dir / "metrics_val.json").is_file()

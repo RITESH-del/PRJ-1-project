@@ -8,7 +8,10 @@ from pathlib import Path
 from typer.testing import CliRunner
 
 from tb_detection.cli import app
-from tb_detection.core.eval.report_builder import generate_final_report
+from tb_detection.core.eval.report_builder import (
+    generate_final_report,
+    update_readme_results,
+)
 
 RUNNER = CliRunner()
 
@@ -87,6 +90,13 @@ def test_generate_final_report_from_index(tmp_path: Path) -> None:
     assert "<90%:shenzhen" in text
     assert "a1_best_s42" in text
     assert "a2_sz_s42" in text
+
+    rdm = tmp_path / "README.md"
+    rdm.write_text("# Demo\n", encoding="utf-8")
+    update_readme_results(results, rdm)
+    rdm_text = rdm.read_text(encoding="utf-8")
+    assert "BEGIN AUTO RESULTS" in rdm_text
+    assert "a1_best_s42" in rdm_text
 
     res = RUNNER.invoke(
         app,

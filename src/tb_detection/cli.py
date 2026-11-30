@@ -502,13 +502,22 @@ def report_command(
         Path,
         typer.Option("--out", help="Output markdown report path."),
     ] = Path("docs/final_report.md"),
+    readme: Annotated[
+        Optional[Path],
+        typer.Option("--readme", help="Optional README.md to update table."),
+    ] = None,
 ) -> None:
     """Generate full Section 16.1 report from ``results_index.json``."""
-    from tb_detection.core.eval.report_builder import generate_final_report
+    from tb_detection.core.eval.report_builder import (
+        generate_final_report,
+        update_readme_results,
+    )
     from tb_detection.core.tracking.registry import build_results_index
 
     build_results_index(results_dir)
     generate_final_report(results_dir, out)
+    if readme is not None:
+        update_readme_results(results_dir, readme)
     typer.echo(f"Wrote report to {out}")
 
 

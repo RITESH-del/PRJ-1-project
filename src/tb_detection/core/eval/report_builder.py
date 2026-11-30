@@ -246,3 +246,59 @@ def generate_final_report(results_dir: Path, out_path: Path) -> Path:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text("\n".join(lines), encoding="utf-8")
     return out_path
+
+
+def update_readme_results(results_dir: Path, readme_path: Path) -> Path:
+    """Refresh auto-generated cross-approach results block in README.md."""
+    idx = _load_json(results_dir / "results_index.json")
+    rows: list[str] = [
+        "| Approach | Best Run ID | Scheme | Acc (95% CI) | ROC-AUC |",
+        "| :--- | :--- | :--- | ---: | ---: |",
+    ]
+    for app in (
+        "a1_pooled",
+        "a2_loso",
+        "a3_foundation",
+        "a4_privileged",
+        "a5_ensemble",
+    ):
+        sub = _approach_runs(idx, app)
+        if not sub:
+            rows.append(f"| `{app}` | *(pending)* | — | — | — |")
+            continue
+        top = sub[0]
+        ov = top.get("overall", {})
+        auc = ov.get("roc_auc", {}).get("value")
+        auc_s = f"{auc:.4f}" if auc is not None else "N/A"
+        rows.append(
+            f"| `{app}` | `{top['run_id']}` | "
+            f"`{top.get('split', {}).get('scheme')}` | "
+            f"{_fmt_ci(ov.get('accuracy', {}))} | {auc_s} |"
+        )
+
+    block = "\n".join(
+        [
+            "<!-- BEGIN AUTO RESULTS -->",
+            "## Auto-Generated Cross-Approach Results",
+            "",
+            "> Research use only — not a diagnostic device.",
+            "",
+            *rows,
+            "<!-- END AUTO RESULTS -->",
+        ]
+    )
+    existing = (
+        readme_path.read_text(encoding="utf-8")
+        if readme_path.is_file()
+        else "# TB Detection Model\n"
+    )
+    start_tok = "<!-- BEGIN AUTO RESULTS -->"
+    end_tok = "<!-- END AUTO RESULTS -->"
+    if start_tok in existing and end_tok in existing:
+        pre = existing.split(start_tok, 1)[0]
+        post = existing.split(end_tok, 1)[1]
+        updated = pre + block + post
+    else:
+        updated = existing.rstrip() + "\n\n" + block + "\n"
+    readme_path.write_text(updated, encoding="utf-8")
+    return readme_path

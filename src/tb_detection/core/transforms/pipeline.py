@@ -394,16 +394,27 @@ def harmonize_xray_radiometry(
     return clahe.apply(image)
 
 
-def apply_deterministic_augmentation(
+def apply_clahe_uint8(
+    image: np.ndarray,
+    *,
+    clip_limit: float = 1.5,
+    tile_grid: tuple[int, int] = (16, 16),
+) -> np.ndarray:
+    """Apply CLAHE contrast enhancement to a 2D uint8 grayscale image."""
+    clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=tile_grid)
+    return clahe.apply(image)
+
+
+def apply_scanner_augmentation(
     image: np.ndarray,
     rng: np.random.Generator,
     *,
     allow_hflip: bool = False,
 ) -> np.ndarray:
-    """Apply reproducible geometric and scanner-style intensity shifts."""
+    """Apply deterministic scanner-style and geometric perturbations."""
     img_h, img_w = image.shape[:2]
     angle = float(rng.uniform(-7.0, 7.0))
-    scale = float(rng.uniform(0.95, 1.05))
+    scale = float(rng.uniform(0.92, 1.05))
     center = (float(img_w) / 2.0, float(img_h) / 2.0)
     rot = cv2.getRotationMatrix2D(center, angle, scale)
     augmented = cv2.warpAffine(
@@ -417,11 +428,61 @@ def apply_deterministic_augmentation(
     if allow_hflip and bool(rng.integers(0, 2)):
         augmented = cv2.flip(augmented, 1)
 
+    if float(rng.uniform(0.0, 1.0)) < 0.35:
+        down_scale = float(rng.uniform(0.7, 0.92))
+        dw = max(16, int(img_w * down_scale))
+        dh = max(16, int(img_h * down_scale))
+        small = cv2.resize(augmented, (dw, dh), interpolation=cv2.INTER_AREA)
+        augmented = cv2.resize(
+            small, (img_w, img_h), interpolation=cv2.INTER_LINEAR
+        )
+
+    gamma = float(rng.uniform(0.85, 1.18))
+    norm = np.clip(augmented.astype(np.float32) / 255.0, 0.0, 1.0)
+    augmented_f = np.power(norm, gamma) * 255.0
     contrast = float(rng.uniform(0.85, 1.15))
-    brightness = float(rng.uniform(-15.0, 15.0))
-    return np.clip(
-        augmented.astype(np.float32) * contrast + brightness, 0, 255
-    ).astype(np.uint8)
+    brightness = float(rng.uniform(-12.0, 12.0))
+    augmented_f = augmented_f * contrast + brightness
+
+    if float(rng.uniform(0.0, 1.0)) < 0.35:
+        sigma = float(rng.uniform(1.0, 5.0))
+        augmented_f = augmented_f + rng.normal(0.0, sigma, size=image.shape)
+
+    out = np.clip(augmented_f, 0.0, 255.0).astype(np.uint8)
+    if float(rng.uniform(0.0, 1.0)) < 0.25:
+        out = cv2.GaussianBlur(out, (3, 3), 0)
+    return out
+
+
+def apply_deterministic_augmentation(
+    image: np.ndarray,
+    rng: np.random.Generator,
+    *,
+    allow_hflip: bool = False,
+) -> np.ndarray:
+    """Apply reproducible geometric and scanner-style intensity shifts."""
+    return apply_scanner_augmentation(image, rng, allow_hflip=allow_hflip)
+
+
+def apply_augmentation_pipeline(
+    image: np.ndarray,
+    *,
+    augmentation_mode: str = "clahe",
+    is_train: bool = False,
+    rng: np.random.Generator | None = None,
+    use_lung_mask_crop: bool = False,
+) -> np.ndarray:
+    """Apply switchable CLAHE, optional lung crop, and scanner aug."""
+    out = image
+    if use_lung_mask_crop:
+        mask = compute_otsu_lung_mask(out)
+        out = cv2.bitwise_and(out, out, mask=mask)
+    if "clahe" in augmentation_mode:
+        out = apply_clahe_uint8(out)
+    if is_train and "scanner" in augmentation_mode:
+        gen = rng if rng is not None else np.random.default_rng(42)
+        out = apply_scanner_augmentation(out, gen, allow_hflip=False)
+    return out
 
 
 def apply_transform_mode(

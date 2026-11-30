@@ -16,8 +16,14 @@ REQUIRED_METRICS_KEYS: frozenset[str] = frozenset(
         "approach",
         "model",
         "split",
+        "test_sources",
+        "train_sources",
+        "threshold",
         "overall",
         "per_source",
+        "calibration",
+        "threshold_drift",
+        "flags",
         "provenance",
     }
 )

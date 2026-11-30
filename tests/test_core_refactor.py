@@ -547,14 +547,57 @@ def test_tracking_queue_xrv_and_no_module_shadowing(tmp_path: Path) -> None:
                 "model": "resnet18",
                 "split": {
                     "scheme": "pooled",
-                    "leakage_check": {"passed": True},
+                    "split_hash": "0" * 64,
+                    "seed": 42,
+                    "leakage_check": {
+                        "patient_overlap": 0,
+                        "duplicate_overlap": 0,
+                        "passed": True,
+                    },
+                },
+                "test_sources": ["shenzhen"],
+                "train_sources": ["nih", "montgomery"],
+                "threshold": {
+                    "youden": 0.5,
+                    "sens95": 0.4,
+                    "selected_on": "validation",
+                    "used": "youden",
                 },
                 "overall": {
-                    "accuracy": {"value": 0.9},
-                    "roc_auc": {"value": 0.95},
+                    "accuracy": {"value": 0.9, "ci95": [0.8, 0.98]},
+                    "roc_auc": {"value": 0.95, "ci95": [0.88, 0.99]},
                 },
-                "per_source": {"shenzhen": {"accuracy": {"value": 0.9}}},
-                "provenance": {"git_commit": "abc"},
+                "per_source": {
+                    "shenzhen": {
+                        "accuracy": {"value": 0.9, "ci95": [0.8, 0.98]}
+                    }
+                },
+                "calibration": {
+                    "ece_before": 0.05,
+                    "ece_after": 0.03,
+                    "brier_before": 0.1,
+                    "brier_after": 0.08,
+                    "temperature": 1.0,
+                    "fitted_on": "validation",
+                },
+                "threshold_drift": {
+                    "val_sensitivity": 0.9,
+                    "val_specificity": 0.9,
+                    "test_sensitivity": 0.88,
+                    "test_specificity": 0.91,
+                },
+                "flags": {
+                    "contaminated_sources": [],
+                    "reproduction_status": "original",
+                    "timeout": False,
+                    "low_confidence_grouping": False,
+                },
+                "provenance": {
+                    "git_commit": "abc",
+                    "config_hash": "def",
+                    "created_utc": "2026-12-01T00:00:00Z",
+                    "command": "tb train",
+                },
             }
         ),
         encoding="utf-8",

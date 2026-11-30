@@ -100,6 +100,47 @@ def data_validate(
         raise typer.Exit(code=1)
 
 
+@data_app.command("manifest")
+def data_manifest(
+    raw_dir: Annotated[
+        Path,
+        typer.Option("--raw-dir", help="Immutable raw ZIP directory."),
+    ] = Path("data/raw"),
+    out_dir: Annotated[
+        Path,
+        typer.Option("--out-dir", help="Canonical manifest output directory."),
+    ] = Path("data/v2"),
+    scheme: Annotated[
+        Optional[str],
+        typer.Option(
+            "--scheme",
+            help="Optional split scheme (pooled | loso_shenzhen | ...).",
+        ),
+    ] = None,
+    seed: Annotated[
+        int,
+        typer.Option("--seed", help="Split seed."),
+    ] = 42,
+) -> None:
+    """Build ``manifest.parquet``, ``dedup_report.csv``, and split refs."""
+    from tb_detection.core.data.splits import (
+        build_canonical_manifest,
+        build_split_file,
+    )
+
+    try:
+        pq = build_canonical_manifest(raw_dir, out_dir)
+        out: dict[str, str] = {"manifest": str(pq)}
+        if scheme is not None:
+            sref = build_split_file(
+                pq, scheme=scheme, seed=seed, out_dir=out_dir / "splits"
+            )
+            out["split_ref"] = str(sref)
+        typer.echo(json.dumps(out, indent=2))
+    except Exception as exc:
+        _fail(exc, code=2)
+
+
 @app.command("train")
 def train_command(
     config: Annotated[
@@ -263,6 +304,43 @@ def eval_command(
         if recompute or has_preds:
             if run is None:
                 raise ValueError("--run is required with --recompute")
+            metrics_path = run / "metrics.json"
+            if metrics_path.is_file():
+                existing = json.loads(metrics_path.read_text(encoding="utf-8"))
+                if existing.get("schema_version") == 1 and "split" in existing:
+                    from tb_detection.core.eval.harness import (
+                        RunMetadata,
+                        evaluate_run,
+                    )
+
+                    sp = existing["split"]
+                    meta = RunMetadata(
+                        run_id=existing["run_id"],
+                        approach=existing["approach"],
+                        model=existing["model"],
+                        pretraining=existing.get("pretraining", "unknown"),
+                        augmentation=existing.get("augmentation", "none"),
+                        finetune_depth=existing.get("finetune_depth", "full"),
+                        scheme=sp.get("scheme", "pooled"),
+                        split_hash=sp.get("split_hash", ""),
+                        seed=int(sp.get("seed", 42)),
+                        train_sources=tuple(existing.get("train_sources", [])),
+                        test_sources=tuple(existing.get("test_sources", [])),
+                        threshold_used=existing.get("threshold", {}).get(
+                            "used", "youden"
+                        ),
+                        contaminated_sources=tuple(
+                            existing.get("flags", {}).get(
+                                "contaminated_sources", []
+                            )
+                        ),
+                        reproduction_status=existing.get("flags", {}).get(
+                            "reproduction_status", "original"
+                        ),
+                    )
+                    metrics = evaluate_run(run, meta, recompute=True)
+                    typer.echo(json.dumps(metrics, indent=2))
+                    return
             metrics = recompute_metrics_from_predictions(
                 run / "predictions.csv"
             )

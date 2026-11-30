@@ -20,6 +20,7 @@ from .biostatistics import (
     delong_roc_variance,
     evaluate_with_clinical_biostatistics,
 )
+from .harness import RunMetadata, evaluate_run
 from .hospitals import (
     HOSPITAL_DISPLAY_NAMES,
     HOSPITAL_SOURCES,
@@ -64,6 +65,7 @@ __all__ = [
     "LOHO_FOLD_CONFIGS",
     "OperatingPointMetrics",
     "PREDICTIONS_CSV_COLUMNS",
+    "RunMetadata",
     "TemperatureScaler",
     "assert_no_test_leakage",
     "compute_bootstrap_calibration",
@@ -78,6 +80,7 @@ __all__ = [
     "delong_roc_variance",
     "evaluate_independent_hospitals",
     "evaluate_model",
+    "evaluate_run",
     "evaluate_single_hospital",
     "evaluate_with_clinical_biostatistics",
     "find_clinical_operating_threshold",

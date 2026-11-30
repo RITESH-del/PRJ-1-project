@@ -44,6 +44,11 @@ from .patient import (
     parse_patient_id,
     resolve_patient_namespace,
 )
+from .splits import build_canonical_manifest, build_split_file
+from .text_inventory import (
+    build_text_availability_report,
+    load_safe_metadata_lookup,
+)
 from .validate import (
     ValidationResult,
     compute_histogram,
@@ -74,9 +79,12 @@ __all__ = [
     "ValidationResult",
     "anonymize_patient_id",
     "are_near_duplicates",
+    "build_canonical_manifest",
     "build_dataset",
     "build_hospital_datasets",
     "build_patient_key",
+    "build_split_file",
+    "build_text_availability_report",
     "cluster_near_duplicates",
     "compute_dhash",
     "compute_histogram",
@@ -91,6 +99,7 @@ __all__ = [
     "is_valid_png",
     "load_manifest",
     "load_manifest_rows",
+    "load_safe_metadata_lookup",
     "log_source_class_balance",
     "parse_patient_id",
     "preprocess_xray",

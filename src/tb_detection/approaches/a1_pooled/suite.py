@@ -166,9 +166,9 @@ def _base_payload(
         "warmup_ratio": 0.05,
         "weight_decay": 0.05,
         "label_smoothing": 0.05,
-        "patience": 8,
+        "patience": min(5, max(3, epochs - 2)),
         "target_size": [spec.input_size, spec.input_size],
-        "num_workers": 2,
+        "num_workers": 4,
         "seed": seed,
         "n_bootstrap": 300,
     }
@@ -191,19 +191,19 @@ def generate_a1_configs(config_dir: Path) -> list[Path]:
         tag = spec.key.split("_", 1)[1]
         for depth in ("frozen", "last2", "last4", "full"):
             rid = f"a1_{tag}_depth_{depth}_s42"
-            p = _base_payload(spec, run_id=rid, depth=depth, epochs=8)
+            p = _base_payload(spec, run_id=rid, depth=depth, epochs=6)
             written.append(
                 write_experiment_toml(config_dir / f"{rid}.toml", p)
             )
         for loss_t in ("ce_weighted", "focal", "label_smoothing"):
             rid = f"a1_{tag}_loss_{loss_t}_s42"
-            p = _base_payload(spec, run_id=rid, loss_type=loss_t, epochs=8)
+            p = _base_payload(spec, run_id=rid, loss_type=loss_t, epochs=6)
             written.append(
                 write_experiment_toml(config_dir / f"{rid}.toml", p)
             )
         for aug in ("none", "clahe", "scanner", "clahe_scanner"):
             rid = f"a1_{tag}_aug_{aug}_s42"
-            p = _base_payload(spec, run_id=rid, augmentation=aug, epochs=8)
+            p = _base_payload(spec, run_id=rid, augmentation=aug, epochs=6)
             written.append(
                 write_experiment_toml(config_dir / f"{rid}.toml", p)
             )
@@ -217,12 +217,16 @@ def generate_a1_configs(config_dir: Path) -> list[Path]:
         tag = spec.key.split("_", 1)[1]
         for seed in range(42, 47):
             rid = f"a1_{tag}_best_s{seed}"
-            p = _base_payload(spec, run_id=rid, seed=seed, use_tta=False)
+            p = _base_payload(
+                spec, run_id=rid, seed=seed, use_tta=False, epochs=7
+            )
             written.append(
                 write_experiment_toml(config_dir / f"{rid}.toml", p)
             )
         rid_tta = f"a1_{tag}_best_tta_s42"
-        p_tta = _base_payload(spec, run_id=rid_tta, seed=42, use_tta=True)
+        p_tta = _base_payload(
+            spec, run_id=rid_tta, seed=42, use_tta=True, epochs=7
+        )
         written.append(
             write_experiment_toml(config_dir / f"{rid_tta}.toml", p_tta)
         )

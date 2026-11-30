@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TB Detection Model Dashboard</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #15202b; --muted: #5d6b7a;
+  --line: #dfe4ea; --grid: #e8ecf0; --c1: #2563c9; --c2: #d9822b;
+  --ok: #2f8f5b; --bad: #c2453d;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1419; --panel: #172029; --fg: #e6ebf0; --muted: #93a1b0;
+    --line: #26323e; --grid: #202b36; --c1: #5b9bf0; --c2: #f0a45b;
+    --ok: #4cc085; --bad: #ef6b62; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1419; --panel: #172029; --fg: #e6ebf0; --muted: #93a1b0;
+  --line: #26323e; --grid: #202b36; --c1: #5b9bf0; --c2: #f0a45b;
+  --ok: #4cc085; --bad: #ef6b62; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding: 24px max(16px, env(safe-area-inset-left, 0px)); }
+main { max-width: 1100px; margin: 0 auto; display: flex;
+  flex-direction: column; gap: 28px; }
+h1 { font-size: 28px; margin: 0; font-weight: 600; }
+h2 { font-size: 17px; margin: 0 0 12px; font-weight: 600; }
+.sub, .note { color: var(--muted); }
+.note { font-size: 12px; max-width: 75ch; margin: 8px 0 0; }
+.lede { font-size: 17px; max-width: 70ch; margin: 8px 0 0; }
+header { display: flex; justify-content: space-between; gap: 16px;
+  flex-wrap: wrap; align-items: flex-start; }
+button, select { font: inherit; color: var(--fg); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+.tiles { display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.tile, .card { background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.tile .l { color: var(--muted); font-size: 12px; }
+.tile b { display: block; font-size: 30px; font-weight: 600;
+  line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tile .s { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.two { display: grid; gap: 16px; align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.controls { display: flex; gap: 10px; align-items: center;
+  flex-wrap: wrap; margin-bottom: 8px; }
+.controls label { color: var(--muted); font-size: 12px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted);
+  font-size: 12px; margin-bottom: 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px;
+  border-radius: 2px; margin-right: 6px; }
+.chart { position: relative; }
+svg { display: block; width: 100%; height: auto; }
+svg text { fill: var(--muted); font-size: 12px;
+  font-variant-numeric: tabular-nums; }
+svg text.nm { fill: var(--fg); font-size: 13px; }
+.tip { position: absolute; pointer-events: none; z-index: 5;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.18); padding: 6px 8px;
+  font-size: 12px; white-space: nowrap; color: var(--muted); }
+.tip b { display: block; color: var(--fg); }
+.wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%;
+  font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 8px 10px; white-space: nowrap;
+  border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-size: 12px; font-weight: 600; }
+th:first-child, td:first-child, .tx { text-align: left; }
+.cm { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px;
+  max-width: 420px; }
+.cm .h { color: var(--muted); font-size: 12px; display: flex;
+  align-items: center; justify-content: center; text-align: center; }
+.cm b { font-size: 30px; font-weight: 600; min-height: 80px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; border: 1px solid var(--line); }
+.srow { display: grid; grid-template-columns: 90px 1fr; gap: 4px 12px;
+  align-items: center; margin-bottom: 12px; }
+.srow .t { height: 18px; display: flex; border-radius: 3px;
+  overflow: hidden; background: var(--grid); }
+.srow .t i { display: block; height: 100%; }
+.srow .n { grid-column: 2; color: var(--muted); font-size: 12px; }
+.srow .n b { color: var(--fg); }
+.empty { color: var(--muted); padding: 24px 0; }
+@media print { .controls button { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>TB Detection Model</h1>
+      <p class="sub">Chest X-ray tuberculosis classifier: trained runs,
+        dataset and checks. Generated <span id="gen"></span>.</p>
+      <p class="lede" id="lede"></p>
+    </div>
+    <button id="theme" type="button" aria-label="Toggle theme">Theme</button>
+  </header>
+
+  <section id="best">
+    <h2>Best run on the held-out test split</h2>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section id="compare">
+    <h2>How the runs compare</h2>
+    <div class="card">
+      <div class="controls">
+        <label for="metric">Metric</label>
+        <select id="metric"></select>
+      </div>
+      <div class="legend"><span><i style="background:var(--c2)"></i>
+        Validation</span><span><i style="background:var(--c1)"></i>
+        Test</span></div>
+      <div class="chart" id="bars"></div>
+    </div>
+    <p class="note">Validation and test are different halves of the same
+      source set when archives are segmented that way, so the gap between
+      them does not show how a run would do at a new site.</p>
+  </section>
+
+  <section id="tradeoff">
+    <h2>Sensitivity against specificity (test)</h2>
+    <div class="two">
+      <div class="card"><div class="chart" id="scatter"></div></div>
+      <div class="card">
+        <div class="controls">
+          <label for="cmrun">Confusion matrix, test split</label>
+          <select id="cmrun"></select>
+        </div>
+        <div class="cm" id="cm"></div>
+        <p class="note">Top right: healthy scans flagged as TB. Bottom
+          left: TB cases missed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="table">
+    <h2>All runs</h2>
+    <div class="card wrap"><table id="runs"></table></div>
+  </section>
+
+  <section id="data">
+    <h2>Dataset</h2>
+    <div id="dataset"></div>
+  </section>
+
+  <p class="note">Metrics come from reports/*/metrics_*.json and dataset
+    counts from the processed manifest. Each split can hold only a few
+    hundred images, so differences of a few points between runs are within
+    noise. Research prototype, not validated for clinical use.</p>
+</main>
+
+<script>
+const DATA = __DASHBOARD_DATA__;
+const $ = (id) => document.getElementById(id);
+const f3 = (v) => (+v).toFixed(3);
+const pct = (v) => (v * 100).toFixed(1) + "%";
+const METRICS = [["roc_auc", "ROC-AUC"], ["accuracy", "Accuracy"],
+  ["sensitivity", "Sensitivity (TB found)"],
+  ["specificity", "Specificity (Normal cleared)"], ["f1", "F1"]];
+const SPLIT = { train: "Train", val: "Validation", test: "Test" };
+const css = (n) => getComputedStyle(document.documentElement)
+  .getPropertyValue(n).trim();
+const el = (tag, attrs = {}, text) => {
+  const e = document.createElementNS(
+    tag === "svg" || attrs.ns ? "http://www.w3.org/2000/svg" :
+      "http://www.w3.org/1999/xhtml", tag);
+  for (const [k, v] of Object.entries(attrs)) if (k !== "ns") {
+    e.setAttribute(k, v);
+  }
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const S = (tag, attrs, text) => el(tag, { ns: 1, ...attrs }, text);
+const runs = DATA.runs.filter((r) => r.test);
+const state = { metric: "roc_auc", cm: null };
+
+function tip(host) {
+  const t = el("div", { class: "tip" });
+  t.hidden = true;
+  host.appendChild(t);
+  return {
+    show(ev, title, lines) {
+      t.replaceChildren(el("b", {}, title),
+        ...lines.map((l) => el("span", {}, l)));
+      t.hidden = false;
+      const r = host.getBoundingClientRect();
+      const x = ev.clientX - r.left, y = ev.clientY - r.top;
+      t.style.left = Math.max(4, Math.min(x + 12,
+        r.width - t.offsetWidth - 4)) + "px";
+      t.style.top = Math.max(4, y - t.offsetHeight - 8) + "px";
+    },
+    hide() { t.hidden = true; },
+  };
+}
+const color = (r) => (r.architecture === "DINOv2" ?
+  css("--c1") : css("--c2"));
+
+function lede() {
+  if (!runs.length) {
+    $("lede").textContent = "No run metrics found yet. Train and " +
+      "evaluate a model to fill this dashboard.";
+    return;
+  }
+  const best = [...runs].sort((a, b) => b.test.roc_auc - a.test.roc_auc)[0];
+  const aucs = runs.map((r) => r.test.roc_auc);
+  $("lede").textContent = `Best on the held-out test split: ${best.name} ` +
+    `with ROC-AUC ${f3(best.test.roc_auc)}. Across ${runs.length} runs, ` +
+    `test ROC-AUC runs from ${f3(Math.min(...aucs))} to ` +
+    `${f3(Math.max(...aucs))}.`;
+}
+
+function tiles() {
+  const box = $("tiles");
+  if (!runs.length) { box.append(el("p", { class: "empty" }, "No runs.")); return; }
+  const b = [...runs].sort((x, y) => y.test.roc_auc - x.test.roc_auc)[0];
+  const d = DATA.dataset;
+  const items = [
+    ["ROC-AUC", f3(b.test.roc_auc), b.name],
+    ["Accuracy", pct(b.test.accuracy), "test split"],
+    ["Sensitivity (TB found)", pct(b.test.sensitivity), "at 0.5"],
+    ["Specificity (Normal cleared)", pct(b.test.specificity), "at 0.5"],
+    ["Trained runs", String(runs.length), "with test metrics"],
+  ];
+  if (d) {
+    items.push(["Processed images", String(d.images), "from manifest"]);
+    items.push(["Patients in >1 split", String(d.patients_in_multiple_splits),
+      "leakage check"]);
+  }
+  for (const [l, v, s] of items) {
+    const t = el("div", { class: "tile" });
+    t.append(el("span", { class: "l" }, l), el("b", {}, v),
+      el("span", { class: "s" }, s));
+    box.append(t);
+  }
+}
+
+function bars() {
+  const host = $("bars"), key = state.metric;
+  host.replaceChildren();
+  const rows = runs.filter((r) => r.test[key] !== undefined)
+    .sort((a, b) => b.test[key] - a.test[key]);
+  if (!rows.length) { host.append(el("p", { class: "empty" }, "No data.")); return; }
+  const w = Math.max(260, host.clientWidth || 600), padR = 50, top = 26;
+  const rowH = 62, h = top + rows.length * rowH + 4;
+  const x = (v) => 4 + v * (w - padR - 4);
+  const svg = S("svg", { viewBox: `0 0 ${w} ${h}`, role: "img",
+    "aria-label": "Metric per run, validation and test" });
+  [0, .25, .5, .75, 1].forEach((t) => {
+    svg.append(S("line", { x1: x(t), x2: x(t), y1: top - 8, y2: h - 4,
+      stroke: css("--grid") }));
+    svg.append(S("text", { x: x(t), y: top - 12,
+      "text-anchor": t === 0 ? "start" : t === 1 ? "end" : "middle" },
+      t.toFixed(2)));
+  });
+  const tp = tip(host);
+  const name = METRICS.find((m) => m[0] === key)[1];
+  rows.forEach((r, i) => {
+    const g = S("g", { transform: `translate(0,${top + i * rowH})` });
+    g.append(S("text", { class: "nm", x: 4, y: 12 }, r.name));
+    [["val", "Validation", css("--c2")], ["test", "Test", css("--c1")]]
+      .forEach(([sp, label, col], j) => {
+        const v = r[sp] && r[sp][key];
+        if (v === undefined) return;
+        const y = 20 + j * 18;
+        const rect = S("rect", { x: x(0), y, height: 14, rx: 2,
+          width: Math.max(1, x(v) - x(0)), fill: col });
+        rect.addEventListener("pointermove", (ev) =>
+          tp.show(ev, r.name, [`${label} ${name}: ${f3(v)}`]));
+        rect.addEventListener("pointerleave", tp.hide);
+        g.append(rect, S("text", { x: x(v) + 6, y: y + 11 }, f3(v)));
+      });
+    svg.append(g);
+  });
+  host.prepend(svg);
+}
+
+function scatter() {
+  const host = $("scatter");
+  host.replaceChildren();
+  const pts = runs.filter((r) => r.test.sensitivity !== undefined &&
+    r.test.specificity !== undefined);
+  if (!pts.length) { host.append(el("p", { class: "empty" }, "No data.")); return; }
+  const w = Math.max(260, host.clientWidth || 480);
+  const h = Math.round(Math.min(400, Math.max(280, w * 0.8)));
+  const m = { l: 48, r: 16, t: 12, b: 42 };
+  const x = (v) => m.l + v * (w - m.l - m.r);
+  const y = (v) => h - m.b - v * (h - m.t - m.b);
+  const svg = S("svg", { viewBox: `0 0 ${w} ${h}`, role: "img",
+    "aria-label": "Test sensitivity against specificity per run" });
+  [0, .25, .5, .75, 1].forEach((t) => {
+    svg.append(S("line", { x1: x(t), x2: x(t), y1: m.t, y2: h - m.b,
+      stroke: css("--grid") }));
+    svg.append(S("line", { x1: m.l, x2: w - m.r, y1: y(t), y2: y(t),
+      stroke: css("--grid") }));
+    svg.append(S("text", { x: x(t), y: h - m.b + 16,
+      "text-anchor": "middle" }, t.toFixed(2)));
+    svg.append(S("text", { x: m.l - 8, y: y(t) + 4,
+      "text-anchor": "end" }, t.toFixed(2)));
+  });
+  svg.append(S("text", { x: (m.l + w - m.r) / 2, y: h - 6,
+    "text-anchor": "middle" }, "Specificity (Normal cleared)"));
+  svg.append(S("text", { transform:
+    `translate(12,${(m.t + h - m.b) / 2}) rotate(-90)`,
+    "text-anchor": "middle" }, "Sensitivity (TB found)"));
+  const tp = tip(host);
+  const P = pts.map((r) => ({ r, cx: x(r.test.specificity),
+    cy: y(r.test.sensitivity) }));
+  P.forEach((p) => {
+    const c = S("circle", { cx: p.cx, cy: p.cy, r: 7, fill: color(p.r),
+      stroke: css("--panel"), "stroke-width": 2 });
+    c.addEventListener("pointermove", (ev) => tp.show(ev, p.r.name,
+      [`Sensitivity ${pct(p.r.test.sensitivity)}`,
+        `Specificity ${pct(p.r.test.specificity)}`]));
+    c.addEventListener("pointerleave", tp.hide);
+    svg.append(c);
+  });
+  const boxes = [];
+  [...P].sort((a, b) => a.cy - b.cy).forEach((p) => {
+    const t = S("text", { class: "nm", style: "font-size:11px" }, p.r.name);
+    svg.append(t);
+    const tw = t.getComputedTextLength(), th = 12;
+    const opts = [[-tw / 2, -11], [-tw / 2, 21], [10, 4], [-tw - 10, 4]];
+    let pick = opts[0], fallback = null;
+    for (const o of opts) {
+      const b = { x: p.cx + o[0], y: p.cy + o[1] - th + 2, w: tw, h: th };
+      const inside = b.x >= 0 && b.x + b.w <= w && b.y >= 0 && b.y + b.h <= h;
+      const hit = boxes.some((q) => b.x < q.x + q.w && q.x < b.x + b.w &&
+        b.y < q.y + q.h && q.y < b.y + b.h);
+      const onDot = P.some((d) => d.cx > b.x - 8 && d.cx < b.x + b.w + 8 &&
+        d.cy > b.y - 8 && d.cy < b.y + b.h + 8);
+      if (inside && !hit && !onDot) { pick = o; break; }
+      if (inside && !hit && pick === opts[0]) fallback = fallback || o;
+    }
+    if (pick === opts[0] && fallback) pick = fallback;
+    boxes.push({ x: p.cx + pick[0], y: p.cy + pick[1] - th + 2, w: tw, h: th });
+    t.setAttribute("x", p.cx + pick[0]);
+    t.setAttribute("y", p.cy + pick[1]);
+  });
+  const lg = el("div", { class: "legend" });
+  [["DINOv2", css("--c1")], ["Other", css("--c2")]].forEach(([n, c]) => {
+    const s = el("span");
+    const i = el("i"); i.style.background = c;
+    s.append(i, document.createTextNode(n)); lg.append(s);
+  });
+  host.prepend(svg); host.prepend(lg);
+}
+
+function confusion() {
+  const sel = $("cmrun"), host = $("cm");
+  const withCm = runs.filter((r) => r.test.confusion_matrix);
+  if (!withCm.length) { host.replaceChildren(el("p", { class: "empty" }, "No data.")); return; }
+  if (!sel.options.length) {
+    const best = [...withCm].sort((a, b) => b.test.roc_auc - a.test.roc_auc)[0];
+    withCm.forEach((r) => sel.append(new Option(r.name, r.name)));
+    state.cm = best.name; sel.value = best.name;
+    sel.onchange = () => { state.cm = sel.value; confusion(); };
+  }
+  const [[tn, fp], [fn, tp]] = withCm.find((r) => r.name === state.cm)
+    .test.confusion_matrix;
+  const cell = (v, good, tot) => {
+    const b = el("b", {}, String(v));
+    const a = Math.round((v / Math.max(1, tot)) * 55);
+    b.style.background = `color-mix(in srgb, var(${good ? "--ok" : "--bad"})` +
+      ` ${a}%, var(--panel))`;
+    return b;
+  };
+  host.replaceChildren(el("span"), el("span", { class: "h" }, "Predicted Normal"),
+    el("span", { class: "h" }, "Predicted TB"),
+    el("span", { class: "h" }, "True Normal"), cell(tn, true, tn + fp),
+    cell(fp, false, tn + fp), el("span", { class: "h" }, "True TB"),
+    cell(fn, false, fn + tp), cell(tp, true, fn + tp));
+}
+
+function table() {
+  const t = $("runs");
+  if (!runs.length) { t.append(el("tr", {}, "No runs.")); return; }
+  const cols = [["Run", (r) => r.name, 1], ["Model", (r) => r.architecture, 1],
+    ["Val AUC", (r) => r.val ? f3(r.val.roc_auc) : "–"],
+    ["Test AUC", (r) => f3(r.test.roc_auc)],
+    ["Test acc.", (r) => pct(r.test.accuracy)],
+    ["Sensitivity", (r) => pct(r.test.sensitivity)],
+    ["Specificity", (r) => pct(r.test.specificity)],
+    ["Test F1", (r) => f3(r.test.f1)]];
+  const head = el("tr");
+  cols.forEach(([n, , l]) => head.append(el("th", l ? { class: "tx" } : {}, n)));
+  const body = [...runs].sort((a, b) => b.test.roc_auc - a.test.roc_auc)
+    .map((r) => {
+      const tr = el("tr");
+      cols.forEach(([, f, l]) =>
+        tr.append(el("td", l ? { class: "tx" } : {}, f(r))));
+      return tr;
+    });
+  t.replaceChildren(el("thead", {}), ...[]);
+  t.firstChild.append(head);
+  const tb = el("tbody"); tb.append(...body); t.append(tb);
+}
+
+function dataset() {
+  const host = $("dataset"), d = DATA.dataset;
+  if (!d) {
+    host.append(el("p", { class: "empty" },
+      "No manifest found. Run `tb-detection-model data build`."));
+    return;
+  }
+  const grid = el("div", { class: "two" });
+  const card = el("div", { class: "card" });
+  const order = ["train", "val", "test"];
+  const tot = (s) => d.labels.filter((r) => r.split === s)
+    .reduce((a, r) => a + r.images, 0);
+  const max = Math.max(...order.map(tot));
+  const labs = [["Normal", css("--c2")], ["TB", css("--c1")]];
+  const lg = el("div", { class: "legend" });
+  labs.forEach(([n, c]) => {
+    const s = el("span"); const i = el("i"); i.style.background = c;
+    s.append(i, document.createTextNode(n)); lg.append(s);
+  });
+  card.append(lg);
+  order.forEach((s) => {
+    const row = el("div", { class: "srow" });
+    const track = el("div", { class: "t" });
+    track.style.width = (tot(s) / max) * 100 + "%";
+    const n = el("div", { class: "n" });
+    labs.forEach(([lab, col], i) => {
+      const r = d.labels.find((q) => q.split === s && q.label === lab);
+      if (!r) return;
+      const seg = el("i"); seg.style.background = col;
+      seg.style.width = (r.images / tot(s)) * 100 + "%";
+      track.append(seg);
+      if (i) n.append(document.createTextNode(" · "));
+      n.append(el("b", {}, String(r.images)),
+        document.createTextNode(" " + lab));
+    });
+    row.append(el("span", {}, SPLIT[s] || s), track, el("span"), n);
+    card.append(row);
+  });
+  const wrap = el("div", { class: "card wrap" });
+  const tbl = el("table");
+  const hr = el("tr");
+  [["Split", 1], ["Source", 1], ["Images", 0]].forEach(([n, l]) =>
+    hr.append(el("th", l ? { class: "tx" } : {}, n)));
+  const th = el("thead"); th.append(hr); tbl.append(th);
+  const tb = el("tbody");
+  d.sources.forEach((s) => {
+    const tr = el("tr");
+    tr.append(el("td", { class: "tx" }, SPLIT[s.split] || s.split),
+      el("td", { class: "tx" }, s.source), el("td", {}, String(s.images)));
+    tb.append(tr);
+  });
+  tbl.append(tb); wrap.append(tbl);
+  grid.append(card, wrap); host.append(grid);
+}
+
+function draw() { bars(); scatter(); }
+function init() {
+  $("gen").textContent = DATA.generated;
+  const sel = $("metric");
+  METRICS.forEach(([k, n]) => sel.append(new Option(n, k)));
+  sel.onchange = () => { state.metric = sel.value; bars(); };
+  $("theme").onclick = () => {
+    const root = document.documentElement;
+    const dark = css("color-scheme") === "dark";
+    root.dataset.theme = dark ? "light" : "dark";
+    draw(); confusion();
+  };
+  lede(); tiles(); table(); dataset(); confusion(); draw();
+  let timer;
+  addEventListener("resize", () => {
+    clearTimeout(timer); timer = setTimeout(draw, 120);
+  });
+}
+init();
+</script>
+</body>
+</html>

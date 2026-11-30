@@ -24,10 +24,9 @@ endif
 sync:
 	uv sync
 
-## Install Python Dependencies via pip fallback
+## Synchronize dependencies via uv
 requirements: test_environment
-	$(PYTHON_INTERPRETER) -m pip install -U pip setuptools wheel
-	$(PYTHON_INTERPRETER) -m pip install -r requirements.txt
+	uv sync
 
 ## Build processed chest X-ray dataset from raw ZIPs
 data:
@@ -70,9 +69,9 @@ endif
 create_environment:
 	uv sync
 
-## Test python environment is setup correctly
+## Test python environment is setup correctly (Python >= 3.12)
 test_environment:
-	$(PYTHON_INTERPRETER) test_environment.py
+	$(PYTHON_INTERPRETER) -c "import sys; assert sys.version_info >= (3, 12), 'Python >= 3.12 required'"
 
 #################################################################################
 # Self Documenting Commands                                                     #

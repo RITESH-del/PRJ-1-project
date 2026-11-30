@@ -1,0 +1,26 @@
+{
+  "weights": {
+    "dinov2": 0.5,
+    "convnext": 0.3,
+    "densenet": 0.2
+  },
+  "optimal_threshold": 0.619994044303894,
+  "accuracy": 0.9871794871794872,
+  "sensitivity": 0.9811643835616438,
+  "specificity": 0.9931740614334471,
+  "f1": 0.9870801033591732,
+  "roc_auc": 0.9986909158913461,
+  "confusion_matrix": [
+    [
+      582,
+      4
+    ],
+    [
+      11,
+      573
+    ]
+  ],
+  "fn_count": 11,
+  "fp_count": 4,
+  "sample_count": 1170
+}

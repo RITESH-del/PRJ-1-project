@@ -1,0 +1,63 @@
+{
+  "accuracy": 0.9794871794871794,
+  "precision": 0.9878048780487805,
+  "recall": 0.9708904109589042,
+  "sensitivity": 0.9708904109589042,
+  "specificity": 0.9880546075085325,
+  "f1": 0.9792746113989638,
+  "roc_auc": 0.996627939595119,
+  "confusion_matrix": [
+    [
+      579,
+      7
+    ],
+    [
+      17,
+      567
+    ]
+  ],
+  "classification_report": {
+    "Normal": {
+      "precision": 0.9714765100671141,
+      "recall": 0.9880546075085325,
+      "f1-score": 0.9796954314720813,
+      "support": 586.0
+    },
+    "TB": {
+      "precision": 0.9878048780487805,
+      "recall": 0.9708904109589042,
+      "f1-score": 0.9792746113989638,
+      "support": 584.0
+    },
+    "accuracy": 0.9794871794871794,
+    "macro avg": {
+      "precision": 0.9796406940579473,
+      "recall": 0.9794725092337183,
+      "f1-score": 0.9794850214355225,
+      "support": 1170.0
+    },
+    "weighted avg": {
+      "precision": 0.9796267381878775,
+      "recall": 0.9794871794871794,
+      "f1-score": 0.9794853811107986,
+      "support": 1170.0
+    }
+  },
+  "sample_count": 1170,
+  "clinical_operating_points": {
+    "youden": {
+      "threshold": 0.3908120095729828,
+      "accuracy": 0.9803418803418803,
+      "sensitivity": 0.976027397260274,
+      "specificity": 0.984641638225256,
+      "f1": 0.9802235597592434
+    },
+    "who_tpp_triage": {
+      "threshold": 0.8494937419891357,
+      "accuracy": 0.9555555555555556,
+      "sensitivity": 0.910958904109589,
+      "specificity": 1.0,
+      "f1": 0.953405017921147
+    }
+  }
+}

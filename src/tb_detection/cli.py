@@ -1,0 +1,456 @@
+"""Unified ``tb`` CLI (data, train, eval, ensemble, report, dashboard)."""
+
+from __future__ import annotations
+
+import json
+import logging
+from pathlib import Path
+from typing import Annotated, Optional
+
+import typer
+
+app = typer.Typer(
+    name="tb",
+    help=(
+        "TB Chest X-Ray Detection unified CLI "
+        "(data | train | eval | embed | ensemble | report | dashboard)."
+    ),
+    no_args_is_help=True,
+)
+data_app = typer.Typer(help="Dataset building and leakage validation.")
+dashboard_app = typer.Typer(help="Results index and dashboard commands.")
+queue_app = typer.Typer(help="Lock-directory GPU job queue.")
+app.add_typer(data_app, name="data")
+app.add_typer(dashboard_app, name="dashboard")
+app.add_typer(queue_app, name="queue")
+
+
+def _fail(exc: Exception, code: int = 1) -> None:
+    typer.echo(f"Error: {exc}", err=True)
+    raise typer.Exit(code=code)
+
+
+@data_app.command("build")
+def data_build(
+    config: Annotated[
+        Optional[Path],
+        typer.Option("--config", help="TOML configuration file."),
+    ] = None,
+    seed: Annotated[
+        Optional[int],
+        typer.Option("--seed", help="Override deterministic split seed."),
+    ] = None,
+) -> None:
+    """Build manifest, dedup report, and patient-grouped splits."""
+    from tb_detection.core.config import load_config
+    from tb_detection.core.data.make_dataset import build_dataset
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s - %(levelname)s - %(message)s",
+    )
+    try:
+        overrides = {"default_seed": seed} if seed is not None else None
+        cfg = load_config(config, overrides=overrides)
+        counts = build_dataset(cfg.raw_dir, cfg.processed_dir, config=cfg)
+        typer.echo(json.dumps(counts, indent=2))
+    except Exception as exc:
+        _fail(exc, code=2)
+
+
+@data_app.command("validate")
+def data_validate(
+    split: Annotated[
+        Optional[Path],
+        typer.Option(
+            "--split",
+            help="Path to split_ref.json, manifest.csv, or processed dir.",
+        ),
+    ] = None,
+    processed_dir: Annotated[
+        Path,
+        typer.Option("--processed-dir", help="Processed dataset directory."),
+    ] = Path("data/processed"),
+    report: Annotated[
+        Optional[Path],
+        typer.Option("--report", help="Optional validation report path."),
+    ] = None,
+) -> None:
+    """Run patient and perceptual-hash leakage validator (exits non-zero)."""
+    from tb_detection.core.data.validate import (
+        validate_dataset,
+        validate_split_ref,
+    )
+
+    try:
+        if split is not None:
+            if split.is_dir():
+                res = validate_dataset(processed_dir=split, report_path=report)
+            else:
+                res = validate_split_ref(split)
+        else:
+            res = validate_dataset(
+                processed_dir=processed_dir, report_path=report
+            )
+    except Exception as exc:
+        _fail(exc, code=2)
+
+    typer.echo(json.dumps(res.as_dict(), indent=2))
+    if not res.is_valid:
+        raise typer.Exit(code=1)
+
+
+@app.command("train")
+def train_command(
+    config: Annotated[
+        Optional[Path],
+        typer.Option("--config", help="TOML configuration file."),
+    ] = None,
+    data_dir: Annotated[
+        Optional[Path],
+        typer.Option("--data-dir", help="Processed dataset directory."),
+    ] = None,
+    output_dir: Annotated[
+        Optional[Path],
+        typer.Option("--output-dir", help="Checkpoint output directory."),
+    ] = None,
+    model_name: Annotated[
+        Optional[str],
+        typer.Option("--model-name", help="Backbone identifier."),
+    ] = None,
+    transform_mode: Annotated[
+        Optional[str],
+        typer.Option("--transform-mode", help="Versioned transform mode."),
+    ] = None,
+    epochs: Annotated[
+        Optional[int],
+        typer.Option("--epochs", help="Training epochs."),
+    ] = None,
+    batch_size: Annotated[
+        Optional[int],
+        typer.Option("--batch-size", help="Batch size."),
+    ] = None,
+    seed: Annotated[
+        Optional[int],
+        typer.Option("--seed", help="Random seed."),
+    ] = None,
+    resume_from: Annotated[
+        Optional[Path],
+        typer.Option("--resume-from", help="Resume from last_checkpoint.pt."),
+    ] = None,
+) -> None:
+    """Train one run with provenance, warmup, and epoch checkpointing."""
+    from tb_detection.core.config import load_model_config
+    from tb_detection.core.train.trainer import TrainConfig, train_model
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    )
+    overrides: dict[str, object] = {}
+    mapping = {
+        "model.data_dir": str(data_dir) if data_dir else None,
+        "model.output_dir": str(output_dir) if output_dir else None,
+        "model.name": model_name,
+        "model.transform_mode": transform_mode,
+        "model.epochs": epochs,
+        "model.batch_size": batch_size,
+        "model.seed": seed,
+    }
+    for key, val in mapping.items():
+        if val is not None:
+            overrides[key] = val
+
+    try:
+        mcfg = load_model_config(config, overrides=overrides)
+        tcfg = TrainConfig(
+            data_dir=mcfg.data_dir,
+            output_dir=mcfg.output_dir,
+            model_name=mcfg.model_name,
+            epochs=mcfg.epochs,
+            batch_size=mcfg.batch_size,
+            learning_rate=mcfg.learning_rate,
+            freeze_backbone=mcfg.freeze_backbone,
+            train_top_k=mcfg.train_top_k,
+            backbone_lr=mcfg.backbone_lr,
+            layer_decay=mcfg.layer_decay,
+            warmup_ratio=mcfg.warmup_ratio,
+            augment=mcfg.augment,
+            weight_decay=mcfg.weight_decay,
+            label_smoothing=mcfg.label_smoothing,
+            device=mcfg.device,
+            num_workers=mcfg.num_workers,
+            seed=mcfg.seed,
+            patience=mcfg.patience,
+            monitor_metric=mcfg.monitor_metric,
+            auto_class_weights=mcfg.auto_class_weights,
+            pos_weight=mcfg.pos_weight,
+            dual_representation=mcfg.dual_representation,
+            transform_mode=mcfg.transform_mode,
+            mask_mode=mcfg.mask_mode,
+            target_size=mcfg.target_size,
+            pretrained_weights=mcfg.pretrained_weights,
+            deterministic=mcfg.deterministic,
+            resume_from=resume_from,
+        )
+        _, history = train_model(tcfg)
+        typer.echo(json.dumps(history, indent=2))
+    except Exception as exc:
+        _fail(exc, code=2)
+
+
+@app.command("eval")
+def eval_command(
+    run: Annotated[
+        Optional[Path],
+        typer.Option(
+            "--run", help="Run directory containing predictions.csv."
+        ),
+    ] = None,
+    recompute: Annotated[
+        bool,
+        typer.Option(
+            "--recompute", help="Recompute metrics from predictions.csv."
+        ),
+    ] = False,
+    model_path: Annotated[
+        Optional[Path],
+        typer.Option("--model-path", help="Checkpoint file or directory."),
+    ] = None,
+    data_dir: Annotated[
+        Path,
+        typer.Option("--data-dir", help="Processed dataset directory."),
+    ] = Path("data/processed"),
+    split: Annotated[
+        str,
+        typer.Option("--split", help="Dataset split ('val' or 'test')."),
+    ] = "test",
+    transform_mode: Annotated[
+        str,
+        typer.Option("--transform-mode", help="Versioned transform mode."),
+    ] = "otsu_nov21",
+    target_size: Annotated[
+        Optional[int],
+        typer.Option("--target-size", help="Square input size override."),
+    ] = None,
+    batch_size: Annotated[
+        int,
+        typer.Option("--batch-size", help="Evaluation batch size."),
+    ] = 32,
+    device: Annotated[
+        str,
+        typer.Option("--device", help="Device ('auto', 'cuda', 'cpu')."),
+    ] = "auto",
+    out_dir: Annotated[
+        Optional[Path],
+        typer.Option(
+            "--out-dir", help="Output directory for predictions and JSON."
+        ),
+    ] = None,
+) -> None:
+    """Evaluate a checkpoint or recompute metrics from ``predictions.csv``."""
+    from torch.utils.data import DataLoader
+
+    from tb_detection.core.eval.metrics import (
+        evaluate_model,
+        recompute_metrics_from_predictions,
+    )
+    from tb_detection.core.models.registry import load_trained_model
+    from tb_detection.core.train.trainer import TBDataset, get_device
+
+    try:
+        has_preds = run is not None and (run / "predictions.csv").is_file()
+        if recompute or has_preds:
+            if run is None:
+                raise ValueError("--run is required with --recompute")
+            metrics = recompute_metrics_from_predictions(
+                run / "predictions.csv"
+            )
+            typer.echo(json.dumps(metrics, indent=2))
+            return
+
+        if model_path is None:
+            raise ValueError("Provide --model-path or --run --recompute")
+        dev = get_device(device)
+        model = load_trained_model(model_path, device=dev)
+        size_pair = (target_size, target_size) if target_size else None
+        ds = TBDataset(
+            data_dir,
+            split=split,
+            augment=False,
+            target_size=size_pair,
+            transform_mode=transform_mode,
+        )
+        loader = DataLoader(ds, batch_size=batch_size, shuffle=False)
+        pred_csv = (out_dir / "predictions.csv") if out_dir else None
+        metrics, _, _, _ = evaluate_model(
+            model,
+            loader,
+            dev,
+            predictions_csv_path=pred_csv,
+            split_name=split,
+        )
+        if out_dir is not None:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            (out_dir / f"metrics_{split}.json").write_text(
+                json.dumps(metrics, indent=2) + "\n", encoding="utf-8"
+            )
+        typer.echo(json.dumps(metrics, indent=2))
+    except Exception as exc:
+        _fail(exc, code=2)
+
+
+@app.command("embed")
+def embed_command(
+    config: Annotated[
+        Optional[Path],
+        typer.Option("--config", help="TOML configuration file."),
+    ] = None,
+) -> None:
+    """Cache embeddings for linear probes and zero-shot (Phase 4 stub)."""
+    typer.echo(
+        f"Embedding cache command ready (config={config}). "
+        "Full implementation scheduled in Phase 4 (Approach 3)."
+    )
+
+
+@app.command("ensemble")
+def ensemble_command(
+    config: Annotated[
+        Optional[Path],
+        typer.Option("--config", help="TOML configuration file."),
+    ] = None,
+) -> None:
+    """Build one ensemble from saved predictions.csv (Phase 6 stub)."""
+    typer.echo(
+        f"Ensemble command ready (config={config}). "
+        "Full implementation scheduled in Phase 6 (Approach 5)."
+    )
+
+
+@app.command("report")
+def report_command(
+    results_dir: Annotated[
+        Path,
+        typer.Option("--results-dir", help="Results root directory."),
+    ] = Path("results"),
+    out: Annotated[
+        Path,
+        typer.Option("--out", help="Output markdown report path."),
+    ] = Path("docs/final_report.md"),
+) -> None:
+    """Generate summary markdown table from ``results_index.json``."""
+    from tb_detection.core.tracking.registry import build_results_index
+
+    idx = build_results_index(results_dir)
+    lines = [
+        "# TB Detection Results Summary (Auto-Generated)",
+        "",
+        "Research use only — not a diagnostic device.",
+        "",
+        "| Run ID | Approach | Model | Scheme | Accuracy | ROC-AUC |",
+        "| :--- | :--- | :--- | :--- | ---: | ---: |",
+    ]
+    for r in idx["runs"]:
+        acc = r["overall"].get("accuracy", {}).get("value", 0.0)
+        auc = r["overall"].get("roc_auc", {}).get("value", 0.0)
+        lines.append(
+            f"| {r['run_id']} | {r['approach']} | {r['model']} | "
+            f"{r['scheme']} | {acc:.4f} | {auc:.4f} |"
+        )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    typer.echo(f"Wrote report to {out}")
+
+
+@dashboard_app.command("build")
+def dashboard_build(
+    results_dir: Annotated[
+        Path,
+        typer.Option("--results-dir", help="Results root directory."),
+    ] = Path("results"),
+) -> None:
+    """Scan results/ and regenerate ``results_index.json``."""
+    from tb_detection.core.tracking.registry import build_results_index
+
+    idx = build_results_index(results_dir)
+    typer.echo(
+        f"Indexed {len(idx['runs'])} valid run(s), "
+        f"{len(idx['errors'])} error(s)."
+    )
+
+
+@dashboard_app.command("serve")
+def dashboard_serve(
+    report_dir: Annotated[
+        Path,
+        typer.Option("--report-dir", help="Reports directory."),
+    ] = Path("reports"),
+    port: Annotated[
+        int,
+        typer.Option("--port", help="HTTP port."),
+    ] = 8501,
+) -> None:
+    """Build and serve static dashboard HTML."""
+    from tb_detection_model.dashboard import build_dashboard, serve_dashboard
+
+    out = build_dashboard(report_dir=report_dir)
+    serve_dashboard(out, port=port)
+
+
+@queue_app.command("submit")
+def queue_submit(
+    cmd: Annotated[
+        list[str],
+        typer.Argument(help="Command tokens to enqueue."),
+    ],
+    queue_dir: Annotated[
+        Path,
+        typer.Option("--queue-dir", help="Queue state directory."),
+    ] = Path("results/.queue"),
+) -> None:
+    """Submit a job to the lock-directory queue."""
+    from tb_detection.core.tracking.queue import JobQueue
+
+    job = JobQueue(queue_dir=queue_dir).submit(cmd)
+    typer.echo(json.dumps({"job_id": job.job_id, "status": job.status}))
+
+
+@queue_app.command("status")
+def queue_status(
+    queue_dir: Annotated[
+        Path,
+        typer.Option("--queue-dir", help="Queue state directory."),
+    ] = Path("results/.queue"),
+) -> None:
+    """Display queued and running jobs."""
+    from tb_detection.core.tracking.queue import JobQueue
+
+    jobs = JobQueue(queue_dir=queue_dir).status()
+    typer.echo(json.dumps(jobs, indent=2))
+
+
+@queue_app.command("cancel")
+def queue_cancel(
+    job_id: Annotated[str, typer.Argument(help="Job ID to cancel.")],
+    queue_dir: Annotated[
+        Path,
+        typer.Option("--queue-dir", help="Queue state directory."),
+    ] = Path("results/.queue"),
+) -> None:
+    """Cancel a queued/running job and free its lock slot."""
+    from tb_detection.core.tracking.queue import JobQueue
+
+    ok = JobQueue(queue_dir=queue_dir).cancel(job_id)
+    if not ok:
+        _fail(FileNotFoundError(f"Job not found: {job_id}"), code=1)
+    typer.echo(f"Cancelled {job_id}")
+
+
+def main() -> None:
+    """Entry point for the ``tb`` console script."""
+    app()
+
+
+if __name__ == "__main__":
+    main()

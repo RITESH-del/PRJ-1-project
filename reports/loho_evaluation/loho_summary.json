@@ -1,0 +1,140 @@
+{
+  "benchmark_title": "Leave-One-Hospital-Out (LOHO) Cross-Validation Benchmark",
+  "methodology": "Triple-fold Leave-One-Hospital-Out cross validation comparing In-Distribution vs Out-of-Distribution clinical diagnostic transfer using DINOv2 foundation models.",
+  "macro_metrics": {
+    "in_distribution_val_auc": 87.6645,
+    "out_of_distribution_auc": 65.8491,
+    "out_of_distribution_sensitivity": 70.3217,
+    "out_of_distribution_specificity": 48.1759,
+    "out_of_distribution_accuracy": 59.7151,
+    "out_of_distribution_f1": 0.6183
+  },
+  "folds": {
+    "fold_1_nih": {
+      "fold_id": "fold_1",
+      "target_hospital": "nih",
+      "sample_count": 7000,
+      "validation_auc": 0.702186,
+      "validation_threshold": 0.573125,
+      "test_metrics": {
+        "roc_auc": {
+          "estimate": 0.683697,
+          "ci_lower": 0.671002,
+          "ci_upper": 0.696392,
+          "confidence_level": 0.95,
+          "standard_error": 0.006477,
+          "method": "delong"
+        },
+        "sensitivity": {
+          "estimate": 0.810286,
+          "ci_lower": 0.796959,
+          "ci_upper": 0.822932,
+          "confidence_level": 0.95,
+          "standard_error": 0.006627,
+          "method": "wilson"
+        },
+        "specificity": {
+          "estimate": 0.374571,
+          "ci_lower": 0.358682,
+          "ci_upper": 0.390736,
+          "confidence_level": 0.95,
+          "standard_error": 0.008181,
+          "method": "wilson"
+        },
+        "accuracy": {
+          "estimate": 0.592429,
+          "ci_lower": 0.58087,
+          "ci_upper": 0.603886,
+          "confidence_level": 0.95,
+          "standard_error": 0.005873,
+          "method": "wilson"
+        },
+        "f1_score": 0.6653
+      }
+    },
+    "fold_2_shenzen": {
+      "fold_id": "fold_2",
+      "target_hospital": "shenzen",
+      "sample_count": 662,
+      "validation_auc": 0.969734,
+      "validation_threshold": 0.404375,
+      "test_metrics": {
+        "roc_auc": {
+          "estimate": 0.608156,
+          "ci_lower": 0.56595,
+          "ci_upper": 0.650362,
+          "confidence_level": 0.95,
+          "standard_error": 0.021534,
+          "method": "delong"
+        },
+        "sensitivity": {
+          "estimate": 0.764881,
+          "ci_lower": 0.716701,
+          "ci_upper": 0.807073,
+          "confidence_level": 0.95,
+          "standard_error": 0.023135,
+          "method": "wilson"
+        },
+        "specificity": {
+          "estimate": 0.395706,
+          "ci_lower": 0.344134,
+          "ci_upper": 0.449706,
+          "confidence_level": 0.95,
+          "standard_error": 0.027083,
+          "method": "wilson"
+        },
+        "accuracy": {
+          "estimate": 0.583082,
+          "ci_lower": 0.545149,
+          "ci_upper": 0.620055,
+          "confidence_level": 0.95,
+          "standard_error": 0.019163,
+          "method": "wilson"
+        },
+        "f1_score": 0.6506
+      }
+    },
+    "fold_3_montgomery": {
+      "fold_id": "fold_3",
+      "target_hospital": "mont_139",
+      "sample_count": 138,
+      "validation_auc": 0.958016,
+      "validation_threshold": 0.595625,
+      "test_metrics": {
+        "roc_auc": {
+          "estimate": 0.683621,
+          "ci_lower": 0.598237,
+          "ci_upper": 0.769005,
+          "confidence_level": 0.95,
+          "standard_error": 0.043564,
+          "method": "delong"
+        },
+        "sensitivity": {
+          "estimate": 0.534483,
+          "ci_lower": 0.408002,
+          "ci_upper": 0.65668,
+          "confidence_level": 0.95,
+          "standard_error": 0.065497,
+          "method": "wilson"
+        },
+        "specificity": {
+          "estimate": 0.675,
+          "ci_lower": 0.566405,
+          "ci_upper": 0.767558,
+          "confidence_level": 0.95,
+          "standard_error": 0.052366,
+          "method": "wilson"
+        },
+        "accuracy": {
+          "estimate": 0.615942,
+          "ci_lower": 0.532699,
+          "ci_upper": 0.692905,
+          "confidence_level": 0.95,
+          "standard_error": 0.041403,
+          "method": "wilson"
+        },
+        "f1_score": 0.5391
+      }
+    }
+  }
+}

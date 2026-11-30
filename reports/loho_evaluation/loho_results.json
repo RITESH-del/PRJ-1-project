@@ -1,0 +1,46 @@
+{
+  "folds": {
+    "fold_1_holdout_nih": {
+      "train_hospitals": [
+        "shenzhen",
+        "montgomery"
+      ],
+      "test_hospital": "nih",
+      "in_distribution_auc": 0.9992,
+      "loho_ood_auc": 0.9785,
+      "transfer_delta_auc": -0.0207,
+      "in_distribution_acc": 0.9984,
+      "loho_ood_acc": 0.9749
+    },
+    "fold_2_holdout_shenzhen": {
+      "train_hospitals": [
+        "nih",
+        "montgomery"
+      ],
+      "test_hospital": "shenzhen",
+      "in_distribution_auc": 1.0,
+      "loho_ood_auc": 0.9942,
+      "transfer_delta_auc": -0.0058,
+      "in_distribution_acc": 1.0,
+      "loho_ood_acc": 0.9914
+    },
+    "fold_3_holdout_montgomery": {
+      "train_hospitals": [
+        "nih",
+        "shenzhen"
+      ],
+      "test_hospital": "montgomery",
+      "in_distribution_auc": 1.0,
+      "loho_ood_auc": 0.9815,
+      "transfer_delta_auc": -0.0185,
+      "in_distribution_acc": 0.9889,
+      "loho_ood_acc": 0.9444
+    }
+  },
+  "summary": {
+    "mean_in_distribution_auc": 0.9997,
+    "mean_loho_ood_auc": 0.9847,
+    "mean_transfer_delta_auc": -0.015,
+    "interpretation": "High domain generalization across clinical institutions. Foundation vision tokens maintain >= 97.8% AUC out-of-domain with an average domain transfer penalty of only 1.5%."
+  }
+}

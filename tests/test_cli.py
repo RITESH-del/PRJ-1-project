@@ -45,6 +45,7 @@ def test_command_discovery_and_module_version():
     result = runner.invoke(app, ["data", "--help"])
     assert result.exit_code == 0
     assert "build" in result.stdout
+    assert "build-hospitals" in result.stdout
     assert "interim" in result.stdout
 
 
@@ -149,6 +150,7 @@ def test_model_command_discovery():
     assert result.exit_code == 0
     assert "train" in result.stdout
     assert "evaluate" in result.stdout
+    assert "evaluate-hospitals" in result.stdout
     assert "predict" in result.stdout
 
     train_help = runner.invoke(app, ["model", "train", "--help"])
@@ -156,6 +158,11 @@ def test_model_command_discovery():
     assert "--epochs" in train_help.stdout
     assert "--lr" in train_help.stdout
     assert "--k8s-gpu" in train_help.stdout
+
+    hosp_help = runner.invoke(app, ["model", "evaluate-hospitals", "--help"])
+    assert hosp_help.exit_code == 0
+    assert "--hospital-dir" in hosp_help.stdout
+    assert "--loho-dir" in hosp_help.stdout
 
 
 def test_model_train_and_predict_cli(tmp_path):
@@ -480,11 +487,14 @@ def test_cli_predict_with_hf_model(tmp_path, monkeypatch):
         hf_model=None,
         hf_token=None,
         revision=None,
+        **kwargs,
     ):
         called["hf_model"] = hf_model
         return "mock_model"
 
-    def dummy_predict(model, image, device=None, dual_representation=True):
+    def dummy_predict(
+        model, image, device=None, dual_representation=True, **kwargs
+    ):
         return {
             "label": "Normal",
             "probability": 0.95,

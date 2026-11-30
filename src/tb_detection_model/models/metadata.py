@@ -76,6 +76,18 @@ def inspect_checkpoint(ckpt_path: Path) -> CheckpointMeta:
     return meta
 
 
+def _extract_val(v: Any, default: float = 0.0) -> float:
+    """Extract scalar float value from scalar or biostatistics dict."""
+    if isinstance(v, dict):
+        return float(v.get("estimate", v.get("value", default)))
+    if v is None:
+        return default
+    try:
+        return float(v)
+    except (ValueError, TypeError):
+        return default
+
+
 def load_metrics(metrics_file: Path) -> dict[str, Any]:
     """Load and normalize model evaluation metrics from JSON file."""
     with open(metrics_file, encoding="utf-8") as f:
@@ -87,21 +99,29 @@ def load_metrics(metrics_file: Path) -> dict[str, Any]:
     fn = cm[1][0] if len(cm) > 1 and len(cm[1]) > 0 else 0
     tp = cm[1][1] if len(cm) > 1 and len(cm[1]) > 1 else 0
 
-    specificity = raw.get("specificity")
-    if specificity is None:
+    specificity_raw = raw.get("specificity")
+    if specificity_raw is None:
         specificity = tn / (tn + fp) if (tn + fp) > 0 else 0.0
+    else:
+        specificity = _extract_val(specificity_raw, 0.0)
 
-    sensitivity = raw.get("sensitivity", raw.get("recall", 0.0))
+    sensitivity_raw = raw.get("sensitivity", raw.get("recall", 0.0))
+    sensitivity = _extract_val(sensitivity_raw, 0.0)
     fnr = fn / (fn + tp) if (fn + tp) > 0 else 0.0
 
+    precision_raw = raw.get(
+        "precision", raw.get("positive_predictive_value", 0.0)
+    )
+    f1_raw = raw.get("f1", raw.get("f1_score", 0.0))
+
     return {
-        "accuracy": raw.get("accuracy", 0.0),
+        "accuracy": _extract_val(raw.get("accuracy"), 0.0),
         "sensitivity": sensitivity,
         "recall": sensitivity,
         "specificity": specificity,
-        "precision": raw.get("precision", 0.0),
-        "f1": raw.get("f1", 0.0),
-        "roc_auc": raw.get("roc_auc", 0.0),
+        "precision": _extract_val(precision_raw, 0.0),
+        "f1": _extract_val(f1_raw, 0.0),
+        "roc_auc": _extract_val(raw.get("roc_auc"), 0.0),
         "sample_count": raw.get("sample_count", tn + fp + fn + tp),
         "confusion_matrix": cm,
         "tn": tn,

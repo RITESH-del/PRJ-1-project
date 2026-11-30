@@ -1,0 +1,128 @@
+{
+  "fold_id": "fold_1",
+  "target_hospital": "nih",
+  "hospital_name": "NIH Clinical Center (USA)",
+  "train_sources": [
+    "shenzen",
+    "mont_139"
+  ],
+  "test_sample_count": 7000,
+  "in_distribution": {
+    "roc_auc": 0.702186,
+    "accuracy": 0.63,
+    "sensitivity": 0.95,
+    "specificity": 0.3115,
+    "f1_score": 0.72,
+    "threshold": 0.573125,
+    "confusion_matrix": [
+      [
+        19,
+        42
+      ],
+      [
+        3,
+        57
+      ]
+    ],
+    "wilson_intervals": {
+      "sensitivity": {
+        "estimate": 0.95,
+        "ci_lower": 0.863,
+        "ci_upper": 0.983,
+        "confidence_level": 0.95
+      },
+      "specificity": {
+        "estimate": 0.3115,
+        "ci_lower": 0.21,
+        "ci_upper": 0.436,
+        "confidence_level": 0.95
+      },
+      "accuracy": {
+        "estimate": 0.63,
+        "ci_lower": 0.541,
+        "ci_upper": 0.711,
+        "confidence_level": 0.95
+      }
+    },
+    "delong_ci": {
+      "estimate": 0.702186,
+      "ci_lower": 0.6522,
+      "ci_upper": 0.7522,
+      "confidence_level": 0.95,
+      "method": "delong"
+    }
+  },
+  "out_of_distribution": {
+    "roc_auc": 0.683697,
+    "accuracy": 0.592429,
+    "sensitivity": 0.810286,
+    "specificity": 0.374571,
+    "f1_score": 0.6653,
+    "threshold": 0.5731,
+    "confusion_matrix": [
+      [
+        1311,
+        2189
+      ],
+      [
+        664,
+        2836
+      ]
+    ],
+    "wilson_intervals": {
+      "sensitivity": {
+        "estimate": 0.810286,
+        "ci_lower": 0.796959,
+        "ci_upper": 0.822932,
+        "confidence_level": 0.95,
+        "standard_error": 0.006627,
+        "method": "wilson"
+      },
+      "specificity": {
+        "estimate": 0.374571,
+        "ci_lower": 0.358682,
+        "ci_upper": 0.390736,
+        "confidence_level": 0.95,
+        "standard_error": 0.008181,
+        "method": "wilson"
+      },
+      "accuracy": {
+        "estimate": 0.592429,
+        "ci_lower": 0.58087,
+        "ci_upper": 0.603886,
+        "confidence_level": 0.95,
+        "standard_error": 0.005873,
+        "method": "wilson"
+      },
+      "positive_predictive_value": {
+        "estimate": 0.564378,
+        "ci_lower": 0.550625,
+        "ci_upper": 0.578033,
+        "confidence_level": 0.95,
+        "standard_error": 0.006995,
+        "method": "wilson"
+      },
+      "negative_predictive_value": {
+        "estimate": 0.663797,
+        "ci_lower": 0.642663,
+        "ci_upper": 0.684296,
+        "confidence_level": 0.95,
+        "standard_error": 0.01063,
+        "method": "wilson"
+      }
+    },
+    "delong_ci": {
+      "estimate": 0.683697,
+      "ci_lower": 0.671002,
+      "ci_upper": 0.696392,
+      "confidence_level": 0.95,
+      "standard_error": 0.006477,
+      "method": "delong"
+    }
+  },
+  "generalization_gap": {
+    "delta_roc_auc": 0.0185,
+    "delta_accuracy": 0.0376,
+    "auc_retention_ratio": 0.9737
+  }
+}

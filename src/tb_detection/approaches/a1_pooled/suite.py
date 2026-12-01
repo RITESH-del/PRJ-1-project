@@ -191,19 +191,19 @@ def generate_a1_configs(config_dir: Path) -> list[Path]:
         tag = spec.key.split("_", 1)[1]
         for depth in ("frozen", "last2", "last4", "full"):
             rid = f"a1_{tag}_depth_{depth}_s42"
-            p = _base_payload(spec, run_id=rid, depth=depth, epochs=6)
+            p = _base_payload(spec, run_id=rid, depth=depth, epochs=4)
             written.append(
                 write_experiment_toml(config_dir / f"{rid}.toml", p)
             )
         for loss_t in ("ce_weighted", "focal", "label_smoothing"):
             rid = f"a1_{tag}_loss_{loss_t}_s42"
-            p = _base_payload(spec, run_id=rid, loss_type=loss_t, epochs=6)
+            p = _base_payload(spec, run_id=rid, loss_type=loss_t, epochs=4)
             written.append(
                 write_experiment_toml(config_dir / f"{rid}.toml", p)
             )
         for aug in ("none", "clahe", "scanner", "clahe_scanner"):
             rid = f"a1_{tag}_aug_{aug}_s42"
-            p = _base_payload(spec, run_id=rid, augmentation=aug, epochs=6)
+            p = _base_payload(spec, run_id=rid, augmentation=aug, epochs=4)
             written.append(
                 write_experiment_toml(config_dir / f"{rid}.toml", p)
             )

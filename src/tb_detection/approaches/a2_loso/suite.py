@@ -38,11 +38,12 @@ def generate_a2_configs(config_dir: Path) -> list[Path]:
     written: list[Path] = []
     for rot_name, split_path in LOSO_ROTATIONS:
         for b_tag, model_name, pretrain, size, depth in LOSO_BACKBONES:
-            # All 3 backbones run baseline + clahe_scanner; strongest 2 run all
+            # Strongest 2 backbones (xrv_dn121 & dinov2s) run all 8 techs;
+            # convnextt runs plain baseline reference
             techs = (
                 LOSO_TECHNIQUES
                 if b_tag in {"dinov2s", "xrv_dn121"}
-                else LOSO_TECHNIQUES[:2]
+                else LOSO_TECHNIQUES[:1]
             )
             for t_name, aug, dom_tech, depth_ovr in techs:
                 # bn_adapt only applies to BatchNorm CNNs (XRV DenseNet121)
@@ -64,7 +65,7 @@ def generate_a2_configs(config_dir: Path) -> list[Path]:
                     "domain_technique": dom_tech,
                     "use_lung_mask_crop": False,
                     "use_tta": False,
-                    "epochs": 6,
+                    "epochs": 4,
                     "batch_size": 32 if size == 518 else 64,
                     "learning_rate": 3e-4,
                     "backbone_lr": 3e-5 if size == 518 else 5e-5,
@@ -72,7 +73,7 @@ def generate_a2_configs(config_dir: Path) -> list[Path]:
                     "warmup_ratio": 0.05,
                     "weight_decay": 0.05,
                     "label_smoothing": 0.05,
-                    "patience": 4,
+                    "patience": 3,
                     "target_size": [size, size],
                     "num_workers": 4,
                     "seed": 42,

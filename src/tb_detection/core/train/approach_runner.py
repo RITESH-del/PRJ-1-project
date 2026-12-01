@@ -578,13 +578,7 @@ def _build_datasets_and_loaders(
     sampler = _make_sampler(
         train_ds, source_balanced=cfg.source_balanced_sampling
     )
-    heavy_cpu = tmode in {"otsu_oct15", "otsu_nov21", "lung_seg_v1"}
-    if heavy_cpu:
-        nw = max(0, min(4, int(cfg.num_workers)))
-    elif len(manifest_rows) <= 8500:
-        nw = 0
-    else:
-        nw = max(0, int(cfg.num_workers))
+    nw = max(0, min(4, int(cfg.num_workers)))
     train_loader = DataLoader(
         train_ds,
         batch_size=cfg.batch_size,

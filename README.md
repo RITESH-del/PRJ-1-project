@@ -103,6 +103,47 @@ unless `--force` is supplied:
 .venv/bin/tb-detection-model config init --path /tmp/tb-detection.toml
 ```
 
+## Five-Approach TB Benchmarking Pipeline (`tb` CLI)
+
+> **Research Use Only:** All models, calibrations, and reports in this repository
+> are strictly for research and reproducibility evaluation, not clinical diagnosis.
+
+### Canonical Data Layout & Leak-Free Splits (`data/v2/`)
+- `data/raw/` — immutable source ZIPs (`nih.zip`, `shenzen.zip`, `mont_139.zip`).
+- `data/v2/manifest.parquet` — 7,800 deduplicated non-CLAHE 518x518 PNGs with patient + Montgomery longitudinal + pHash clusters in `split_group`.
+- `data/v2/splits/` — leak-free `pooled_s42..s46`, `loso_shenzhen_s42`, `loso_montgomery_s42`, `loso_nih_s42` (`split_ref.json`).
+- `data/v2/splits_a4/` — 800-scan Shenzhen + Montgomery covered subset for structured clinical text experiments.
+
+### One-Command Quickstarts
+```bash
+# 1. Build canonical manifest and zero-leakage splits
+.venv/bin/tb data manifest --raw-dir data/raw --out-dir data/v2 --scheme pooled --seed 42
+
+# 2. Approach 1 (Pooled Upper Bound) & Approach 2 (Leave-One-Source-Out)
+.venv/bin/tb train --config configs/approach1_pooled/a1_convnext_tiny_best_s44.toml
+.venv/bin/tb train --config configs/approach2_loso/a2_shenzhen_xrv_dn121_dann_s42.toml
+
+# 3. Approach 3 (Foundation Model Embedding Cache, Zero-Shot, Linear Probe, Fine-Tune)
+.venv/bin/tb embed --model-tag xrv_chex --split data/v2/splits/pooled_s42/split_ref.json
+.venv/bin/tb train --config configs/approach3_foundation/a3_biomedclip_loso_shenzhen_full_s42.toml
+
+# 4. Approach 4 (Privileged Structured Demographic Supervision, Image-Only Inference)
+.venv/bin/python scripts/run_p5_privileged.py
+
+# 5. Approach 5 (Reproducible Ensembles & Stacking from Saved predictions.csv)
+.venv/bin/python scripts/run_p6_ensemble.py
+
+# 6. Dashboard, Report Generation, and Recompute Verification
+.venv/bin/tb eval --run results/a1_pooled/a1_convnext_tiny_best_s44 --recompute
+.venv/bin/tb dashboard build --results-dir results --dashboard-dir dashboard --export-html results/dashboard_export.html
+.venv/bin/tb report --results-dir results --out docs/final_report.md --readme README.md
+```
+
+<!-- BEGIN AUTO RESULTS -->
+## Auto-Generated Cross-Approach Results
+*(Pending final Phase 7 report generation)*
+<!-- END AUTO RESULTS -->
+
 The legacy `data extract` and `data interim` commands remain available for
 compatibility. `data validate` is discoverable but intentionally fails with an
 unsupported message because the existing processed-data validator is

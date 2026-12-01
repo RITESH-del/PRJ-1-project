@@ -565,6 +565,10 @@ def dashboard_serve(
         int,
         typer.Option("--port", help="HTTP port."),
     ] = 8501,
+    host: Annotated[
+        str,
+        typer.Option("--host", help="Bind address."),
+    ] = "127.0.0.1",
 ) -> None:
     """Build index and serve the offline static dashboard over HTTP."""
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -581,8 +585,8 @@ def dashboard_serve(
             clean = path.split("?")[0].lstrip("/") or "index.html"
             return str((dashboard_dir.resolve() / clean))
 
-    server = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
-    typer.echo(f"Serving TB dashboard at http://127.0.0.1:{port}/")
+    server = ThreadingHTTPServer((host, port), _Handler)
+    typer.echo(f"Serving TB dashboard at http://{host}:{port}/")
     server.serve_forever()
 
 

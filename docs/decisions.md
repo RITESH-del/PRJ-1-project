@@ -35,7 +35,6 @@ This file records Orchestrator decisions, user answers to kickoff/open-item ques
   7. **MedSigLIP / Hugging Face token:** No `HF_TOKEN` or `~/.cache/huggingface/token` is present on disk. Gated candidates requiring user terms/tokens (e.g., MedSigLIP) will be verified by the Foundation-Model Engineer and cleanly dropped/logged if gated access is unavailable without a token (per Section 8 Step 3.0 and Honesty Rule 6).
   8. **Deadlines:** Project-I academic report and viva artifacts were dated Nov 22–23, 2026; execution follows the phased gate schedule in Section 13 without an external hard stop.
 
-
 ---
 
 ## Decision 003: QA Tooling, Dependencies, and Multi-Module `uv_build` Layout
@@ -118,3 +117,15 @@ This file records Orchestrator decisions, user answers to kickoff/open-item ques
   6. **Nov 1–23 files:** Stored in this workspace (`/home/dgx-s-bmu-soet-240609/projects/TB_Detection_Model/`), spanning commit `94dafdc` plus uncommitted/untracked working-tree code, configs, notebooks, models, and reports.
   7. **MedSigLIP / Hugging Face token:** No `HF_TOKEN` or `~/.cache/huggingface/token` is present on disk. Gated candidates requiring user terms/tokens (e.g., MedSigLIP) will be verified by the Foundation-Model Engineer and cleanly dropped/logged if gated access is unavailable without a token (per Section 8 Step 3.0 and Honesty Rule 6).
   8. **Deadlines:** Project-I academic report and viva artifacts were dated Nov 22–23, 2026; execution follows the phased gate schedule in Section 13 without an external hard stop.
+
+---
+
+## Decision 008: Handling Worker Node `NotReady` on Final 3 Optional A2 `dinov2s` Shenzhen Variants
+- **Date:** 2026-12-01
+- **Status:** ACCEPTED
+- **Context:** During Phase 3 (Approach 2 LOSO), 45 of 48 planned runs completed (`100%` of `xrv_dn121` across all 8 techniques x 3 rotations = `24/24`; `100%` of `convnextt` baselines = `3/3`; `100%` of `dinov2s` `montgomery` & `nih` rotations = `14/14`; `4/7` `dinov2s` `shenzhen` runs `{baseline, clahe_scanner, dann, group_dro}`). At `14:07 IST`, Kubernetes node `bmu-worker` transitioned to `NotReady` while terminating pod `tb-last3-a2-a26ddf`.
+- **Decision:** Proceed to Gate 2b and Phase 6/7 CPU execution without blocking indefinitely on cluster node recovery for the 3 remaining optional `shenzhen_dinov2s_{intensity_std,linear_probe,style_rand}` runs.
+- **Justification:**
+  1. All 3 LOSO rotations (`shenzhen`, `montgomery`, `nih`) are completely evaluated across the strongest domain-generalizing family (`xrv_dn121`: 8/8 techniques) and across `convnextt_baseline` and core `dinov2s` adaptation methods (`baseline`, `clahe_scanner`, `dann`, `group_dro`).
+  2. Approach 3 already provides an exact zero-leakage `dinov2s` Shenzhen linear probe (`a3_dinov2s_loso_shenzhen_linprobe_s42`: `0.5302` acc / `0.5419` AUC) on the identical `loso_shenzhen_s42` split.
+  3. Phase 6 (`a5_ensemble`) and Phase 7 (dashboard build, auto-generated `docs/final_report.md`, README update, QA verification) are 100% CPU-based and proceed unblocked.

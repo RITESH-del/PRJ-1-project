@@ -162,6 +162,8 @@ def build_results_index(
                     "approach": data["approach"],
                     "model": data["model"],
                     "scheme": data["split"].get("scheme", ""),
+                    "test_sources": data.get("test_sources", []),
+                    "calibration": data.get("calibration", {}),
                     "overall": data["overall"],
                     "per_source": data["per_source"],
                     "flags": data.get("flags", {}),

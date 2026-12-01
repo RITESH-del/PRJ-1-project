@@ -141,7 +141,16 @@ unless `--force` is supplied:
 
 <!-- BEGIN AUTO RESULTS -->
 ## Auto-Generated Cross-Approach Results
-*(Pending final Phase 7 report generation)*
+
+> Research use only — not a diagnostic device.
+
+| Approach | Best Run ID | Scheme | Acc (95% CI) | ROC-AUC |
+| :--- | :--- | :--- | ---: | ---: |
+| `a1_pooled` | `a1_convnext_tiny_best_s44` | `pooled` | 0.9830 [0.9741, 0.9901] | 0.9985 |
+| `a2_loso` | `a2_montgomery_xrv_dn121_bn_adapt_s42` | `loso_montgomery` | 0.8333 [0.7728, 0.8933] | 0.9114 |
+| `a3_foundation` | `a3_xrv_all_pooled_linprobe_s42` | `pooled` | 0.9578 [0.9463, 0.9689] | 0.9944 |
+| `a4_privileged` | `a4_pooled_text_w05_s42` | `pooled` | 0.7826 [0.7030, 0.8516] | 0.8590 |
+| `a5_ensemble` | `a5_pooled_E1_simple_avg_s42` | `pooled` | 0.9803 [0.9707, 0.9883] | 0.9984 |
 <!-- END AUTO RESULTS -->
 
 The legacy `data extract` and `data interim` commands remain available for

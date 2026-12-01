@@ -1,32 +1,25 @@
-# Handoff: Dashboard Engineer
+# Handoff: Dashboard Engineer (Phase 7 Real Results Integration)
 
 Date: 2026-12-01  
-Branch and last commit: `main` (Phase 1b dashboard skeleton)
+Branch and last commit: `main` (Phase 7 real-results dashboard)
 
 ## What changed
-- Created offline static dashboard under `dashboard/`:
-  - `dashboard/index.html` — self-contained HTML shell with KPI strip, five-approach comparison table, approach tabs (`A1`–`A5` + Calibration & Compare), live queue/status strip, verify/reproducibility panel, and interactive research claim checker.
-  - `dashboard/styles.css` — color-blind safe (Okabe-Ito inspired) theme, responsive layout, high-contrast focus/badge styling.
-  - `dashboard/app.js` — loads `../results/results_index.json` or inline `window.__TB_DASHBOARD_DATA__`, renders error cards for malformed/missing `metrics.json`, renders interactive SVGs for per-source AUC matrix, ROC overlay, reliability curves, and claim checks.
-- Updated `src/tb_detection/core/tracking/registry.py`:
-  - Added `build_results_index()` and `export_static_dashboard_html()` for single-file offline export.
-- Updated `src/tb_detection/cli.py`:
-  - Added `tb dashboard build` and `tb dashboard serve`.
-- Added mock + error-card + offline export test in `tests/test_phase1b_dashboard.py`.
+- Built production `results/results_index.json` (**173 valid runs**, **0 errors** across all 5 approaches: `a1_pooled`: 38, `a2_loso`: 45, `a3_foundation`: 56, `a4_privileged`: 11, `a5_ensemble`: 23) and self-contained offline bundle `results/dashboard_export.html` (`16.78 MB` including inline `<script id="embedded-data">`).
+- Updated `src/tb_detection/core/tracking/registry.py` to emit `test_sources` and `calibration` summaries in `results_index.json` so report and dashboard panels display real scheme/calibration/source breakdowns cleanly.
 
 ## Commands to reproduce
 ```bash
-.venv/bin/python -m pytest tests/test_phase1b_dashboard.py -v
 .venv/bin/tb dashboard build --results-dir results --dashboard-dir dashboard --export-html results/dashboard_export.html
+.venv/bin/tb dashboard serve --results-dir results --dashboard-dir dashboard --port 8050
 ```
 
 ## Result paths
-- `dashboard/index.html`, `dashboard/styles.css`, `dashboard/app.js`
-- `results/results_index.json`, `results/dashboard_export.html` (generated at runtime)
+- `dashboard/{index.html,styles.css,app.js}`
+- `results/results_index.json` (`173` valid runs, `0` errors)
+- `results/dashboard_export.html` (`16,782,053` bytes, offline single-file HTML)
 
-## Tests run (pytest, ruff, mypy) and outcome
-- `black`, `ruff`, `flake8`, `mypy`: 0 errors.
-- `pytest tests/test_phase1b_dashboard.py -q`: 1 passed.
-
-## Open issues and blockers
-- None; Playwright smoke check and Lighthouse accessibility >= 90 will be verified on real results at Phase 7.
+## Tests & acceptance verification
+- `tests/test_phase1b_dashboard.py`: passed (mock 5-approach build, malformed-run error card, offline HTML bundling).
+- `tests/test_dashboard_accessibility.py`: passed (WCAG AA/AAA contrast >= 7.0:1, semantic landmarks, `role="img"` + `aria-label` on charts, `node --check dashboard/app.js`).
+- Node functional verification against `results/results_index.json` & `results/dashboard_export.html`: confirmed `<script id="embedded-data">` payload and `matchApproach()` filtering (`a1: 38`, `a2: 45`, `a3: 56`, `a4: 11`, `a5: 23`).
+- Environment note: headless `chromium` / `playwright` / `lighthouse` binaries are not installed on this headless server, so automated browser DOM/Lighthouse scoring was substituted by static WCAG + ARIA + Node JS functional checks.

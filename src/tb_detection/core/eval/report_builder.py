@@ -38,7 +38,16 @@ def _approach_runs(idx: dict[str, Any], approach: str) -> list[dict[str, Any]]:
     )
 
 
-def _table_for_runs(runs: list[dict[str, Any]], *, limit: int = 25) -> str:
+def _run_scheme(r: dict[str, Any]) -> str:
+    return str(r.get("scheme") or r.get("split", {}).get("scheme", "") or "")
+
+
+def _table_for_runs(
+    runs: list[dict[str, Any]],
+    *,
+    limit: int = 25,
+    run_details: dict[str, Any] | None = None,
+) -> str:
     hdr = (
         "| Run ID | Model | Scheme | Accuracy (95% CI) | "
         "ROC-AUC (95% CI) | Sens | Spec | ECE (raw->cal) | Sources | Flags |"
@@ -50,7 +59,12 @@ def _table_for_runs(runs: list[dict[str, Any]], *, limit: int = 25) -> str:
     lines = [hdr, sep]
     for r in runs[:limit]:
         ov = r.get("overall", {})
-        cal = r.get("calibration", {})
+        cal = r.get("calibration") or (
+            (run_details or {})
+            .get(r["run_id"], {})
+            .get("metrics", {})
+            .get("calibration", {})
+        )
         ps = ", ".join(
             f"{k}:{_pct(v.get('accuracy', {}).get('value'))}"
             for k, v in sorted(r.get("per_source", {}).items())
@@ -74,7 +88,7 @@ def _table_for_runs(runs: list[dict[str, Any]], *, limit: int = 25) -> str:
         ece_s = f"{ece_r:.3f}->{ece_c:.3f}"
         lines.append(
             f"| `{r['run_id']}` | `{r.get('model')}` | "
-            f"`{r.get('split', {}).get('scheme')}` | "
+            f"`{_run_scheme(r) or 'N/A'}` | "
             f"{_fmt_ci(ov.get('accuracy', {}))} | "
             f"{_fmt_ci(ov.get('roc_auc', {}))} | "
             f"{_pct(ov.get('sensitivity', {}).get('value'))} | "
@@ -87,15 +101,16 @@ def _table_for_runs(runs: list[dict[str, Any]], *, limit: int = 25) -> str:
 def _best_clean_cross_site(
     runs: list[dict[str, Any]],
 ) -> dict[str, Any] | None:
-    cross = [
-        r
-        for r in runs
-        if str(r.get("split", {}).get("scheme", "")).startswith("loso_")
-        and not (
-            set(r.get("test_sources", []))
-            & set(r.get("flags", {}).get("contaminated_sources", []))
+    cross = []
+    for r in runs:
+        if not _run_scheme(r).startswith("loso_"):
+            continue
+        test_srcs = set(r.get("test_sources", [])) or set(
+            r.get("per_source", {}).keys()
         )
-    ]
+        contam = set(r.get("flags", {}).get("contaminated_sources", []))
+        if not (test_srcs & contam):
+            cross.append(r)
     if not cross:
         return None
     return max(
@@ -272,7 +287,7 @@ def update_readme_results(results_dir: Path, readme_path: Path) -> Path:
         auc_s = f"{auc:.4f}" if auc is not None else "N/A"
         rows.append(
             f"| `{app}` | `{top['run_id']}` | "
-            f"`{top.get('split', {}).get('scheme')}` | "
+            f"`{_run_scheme(top) or 'N/A'}` | "
             f"{_fmt_ci(ov.get('accuracy', {}))} | {auc_s} |"
         )
 

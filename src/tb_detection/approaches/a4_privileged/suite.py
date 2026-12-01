@@ -301,7 +301,6 @@ def _run_a4_train_loop(
     train_ds: ManifestSplitDataset,
     val_ds: ManifestSplitDataset,
     opt: torch.optim.Optimizer,
-    sched: torch.optim.lr_scheduler.LRScheduler,
     text_by_iid: dict[str, str],
     best_ckpt: Path,
     dev: torch.device,
@@ -309,6 +308,7 @@ def _run_a4_train_loop(
     captured, handle, proj, text_vlm = _setup_alignment_branch(
         cfg, model, opt, dev
     )
+    sched = _setup_scheduler(opt, cfg.epochs, 0.05)
     train_loader = DataLoader(
         train_ds,
         batch_size=cfg.batch_size,
@@ -412,10 +412,9 @@ def run_privileged_experiment(cfg: PrivilegedConfig) -> dict[str, Any]:
         epochs=cfg.epochs,
     )
     opt = _setup_optimizer(model, tcfg)
-    sched = _setup_scheduler(opt, cfg.epochs, 0.05)
     best_ckpt = run_dir / "checkpoints" / "image_only_checkpoint.pt"
     _run_a4_train_loop(
-        cfg, model, train_ds, val_ds, opt, sched, text_by_iid, best_ckpt, dev
+        cfg, model, train_ds, val_ds, opt, text_by_iid, best_ckpt, dev
     )
 
     if best_ckpt.is_file():

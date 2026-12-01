@@ -111,6 +111,59 @@ def _collect_splits(splits_root: Path) -> list[dict[str, Any]]:
     return splits
 
 
+def _collect_research_summaries(results_root: Path) -> dict[str, Any]:
+    """Load optional per-approach research artifacts for dashboards."""
+    summaries: dict[str, Any] = {
+        "a1_summary": _read_optional_json(
+            results_root / "a1_pooled" / "summary.json"
+        ),
+        "optuna_studies": _read_optional_json(
+            results_root / "a1_pooled" / "optuna_studies.json"
+        ),
+        "a2_summary": _read_optional_json(
+            results_root / "a2_loso" / "summary.json"
+        ),
+        "a3_summary": _read_optional_json(
+            results_root / "a3_foundation" / "summary.json"
+        ),
+        "umap_embeddings": _read_optional_json(
+            results_root / "a3_foundation" / "umap_embeddings.json"
+        ),
+        "a4_summary": _read_optional_json(
+            results_root / "a4_privileged" / "summary.json"
+        ),
+        "a5_summary": _read_optional_json(
+            results_root / "a5_ensemble" / "summary.json"
+        ),
+        "prompt_spreads": {},
+        "a5_details": {},
+    }
+    a3_dir = results_root / "a3_foundation"
+    if a3_dir.is_dir():
+        spreads: dict[str, Any] = {}
+        for ps_file in sorted(a3_dir.glob("*/prompt_spread.json")):
+            payload = _read_optional_json(ps_file)
+            if payload is not None:
+                spreads[ps_file.parent.name] = payload
+        summaries["prompt_spreads"] = spreads
+
+    a5_dir = results_root / "a5_ensemble"
+    if a5_dir.is_dir():
+        ens_details: dict[str, Any] = {}
+        for run_dir in sorted(a5_dir.iterdir()):
+            if not run_dir.is_dir():
+                continue
+            mw = _read_optional_json(run_dir / "member_weights.json")
+            dv = _read_optional_json(run_dir / "diversity.json")
+            if mw is not None or dv is not None:
+                ens_details[run_dir.name] = {
+                    "member_weights": mw,
+                    "diversity": dv,
+                }
+        summaries["a5_details"] = ens_details
+    return summaries
+
+
 def build_results_index(
     results_root: Path,
     output_path: Path | None = None,
@@ -162,8 +215,14 @@ def build_results_index(
                     "approach": data["approach"],
                     "model": data["model"],
                     "scheme": data["split"].get("scheme", ""),
+                    "pretraining": data.get("pretraining", ""),
+                    "augmentation": data.get("augmentation", ""),
+                    "finetune_depth": data.get("finetune_depth", ""),
                     "test_sources": data.get("test_sources", []),
+                    "train_sources": data.get("train_sources", []),
                     "calibration": data.get("calibration", {}),
+                    "threshold": data.get("threshold", {}),
+                    "threshold_drift": data.get("threshold_drift", {}),
                     "overall": data["overall"],
                     "per_source": data["per_source"],
                     "flags": data.get("flags", {}),
@@ -182,12 +241,14 @@ def build_results_index(
     statuses = _collect_statuses(results_root)
     splits_dir = splits_root or Path("data/v2/splits")
     splits = _collect_splits(splits_dir)
+    summaries = _collect_research_summaries(results_root)
 
     index_payload = {
         "runs": runs,
         "errors": errors,
         "statuses": statuses,
         "splits": splits,
+        "summaries": summaries,
         "run_details": run_details,
     }
     target = output_path or (results_root / "results_index.json")

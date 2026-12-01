@@ -3,31 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TB Detection — Five-Approach Research Dashboard</title>
+  <title>TB-Bench — Multi-Center Pulmonary Tuberculosis Research Platform</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+  <header class="masthead">
+    <div class="masthead-top">
       <div>
-        <h1 style="margin:0;font-size:1.35rem;">TB Detection — Five-Approach Evaluation Dashboard</h1>
-        <div style="color:#9fb0c3;font-size:0.86rem;">Shenzhen · Montgomery · NIH ChestX-ray14 (Belarus TB) · Offline Schema v1</div>
+        <div class="kicker">MULTI-CENTER THORACIC RADIOGRAPHY BENCHMARK · SCHEMA V1</div>
+        <h1>Pulmonary Tuberculosis AI Research &amp; Evaluation Platform</h1>
+        <p class="subtitle">
+          Leak-Free Cross-Cohort Validation Across Shenzhen (CHNCXR) · Montgomery County (MCUCXR) · NIH ChestX-ray14 &amp; Belarus NIAID TB
+        </p>
       </div>
-      <span class="badge warn" role="status">RESEARCH USE ONLY — NOT A DIAGNOSTIC DEVICE</span>
+      <div class="header-badges">
+        <span class="badge warn" role="status">RESEARCH USE ONLY — NOT A DIAGNOSTIC DEVICE</span>
+        <span id="hdr-summary-pill" class="badge pass" role="status">Loading registry...</span>
+      </div>
     </div>
     <div class="banner" role="note">
-      <strong>Honesty Mandate:</strong> Pooled multi-source accuracy and leave-one-source-out (cross-site) accuracy are different claims. Every headline pooled metric is paired side-by-side with its unseen cross-site score and per-source breakdown.
+      <strong>Scientific Integrity &amp; Generalization Protocol:</strong>
+      Pooled multi-source accuracy evaluates in-distribution discrimination across mixed sources, whereas Leave-One-Source-Out (LOSO) measures external unseen-hospital transfer. Headline metrics are paired with per-cohort sensitivity/specificity, temperature-scaled calibration, validation-locked thresholds, and pretraining contamination flags.
     </div>
   </header>
 
-  <nav id="nav-tabs" aria-label="Dashboard sections"></nav>
+  <nav id="nav-tabs" role="tablist" aria-label="Dashboard sections"></nav>
 
   <main id="app-root" tabindex="-1">
-    <p>Loading results index...</p>
+    <div class="card">Loading validated results index...</div>
   </main>
 
   <footer>
-    Research use only — this software is an experimental evaluation harness and not a clinical diagnostic device.
+    <span>Research Use Only — Experimental Multi-Center Benchmarking Harness · Not Cleared as a Clinical Diagnostic Device.</span>
   </footer>
 
   <script id="embedded-data" type="application/json">null</script>

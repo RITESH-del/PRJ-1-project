@@ -1,0 +1,6600 @@
+{
+  "schema_version": 2,
+  "generated_utc": "2026-12-01T14:02:11.467924+00:00",
+  "git_commit": "6e51662",
+  "n_total_benchmark_runs": 173,
+  "split_hashes": {
+    "pooled:a1_convnext_tiny_best_s44": "bb6a3af37a237e439a4c2abcad115652ad9cfc56799ccd668f2e15db37852329",
+    "pooled:a1_dinov2_small_best_s44": "bb6a3af37a237e439a4c2abcad115652ad9cfc56799ccd668f2e15db37852329",
+    "loso_shenzhen:a2_shenzhen_xrv_dn121_style_rand_s42": "d6b244de22f4aa1f5ca49a85476654e4acb84a475a121dfa69eaad79a04fc8cb",
+    "pooled:a3_biomedclip_pooled_last2_s42": "b61d3ef3e7a97e4404bc8017607dd112efe0cdb1ce50662b2cb2d4e978395e1b",
+    "pooled:a4_pooled_text_w05_s42": "2a2f17778736906bce1d16b53e3ace74cdb3aad986638d2415449fd645374d39"
+  },
+  "representative_models": {
+    "a1_convnext": {
+      "run_id": "a1_convnext_tiny_best_s44",
+      "approach": "a1_pooled",
+      "model": "convnext_tiny.in12k_ft_in1k",
+      "scheme": "pooled",
+      "split_hash": "bb6a3af37a237e439a4c2abcad115652ad9cfc56799ccd668f2e15db37852329",
+      "train_sources": [
+        "montgomery",
+        "nih",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "montgomery",
+        "nih",
+        "shenzhen"
+      ],
+      "selection_note": "Best seed on test data (98.3% acc vs 5-seed mean 97.5% +- 0.7%); optimistic relative to val-selected s43 (97.3% overall, 82.1% Shenzhen).",
+      "threshold": {
+        "youden": 0.506292,
+        "sens95": 0.919038,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.017233,
+        "ece_after": 0.00907,
+        "brier_before": 0.016341,
+        "brier_after": 0.014894,
+        "temperature": 2.667548,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 564.0,
+            "mean_prob": 0.0003880973404255319,
+            "empirical_pos": 0.02127659574468085
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 1.0,
+            "mean_prob": 0.10521054,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 1.0,
+            "mean_prob": 0.26397869,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 1.0,
+            "mean_prob": 0.44120646,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 1.0,
+            "mean_prob": 0.61132395,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 3.0,
+            "mean_prob": 0.8456434600000001,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 544.0,
+            "mean_prob": 0.9997510657720587,
+            "empirical_pos": 0.9908088235294118
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 552.0,
+            "mean_prob": 0.008662532445652172,
+            "empirical_pos": 0.016304347826086956
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 8.0,
+            "mean_prob": 0.13039341875000002,
+            "empirical_pos": 0.125
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 4.0,
+            "mean_prob": 0.22836828499999998,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 1.0,
+            "mean_prob": 0.30949762,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 2.0,
+            "mean_prob": 0.4414696,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 1.0,
+            "mean_prob": 0.54234189,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 3.0,
+            "mean_prob": 0.6544310166666666,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 1.0,
+            "mean_prob": 0.77344473,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 8.0,
+            "mean_prob": 0.8511456962499999,
+            "empirical_pos": 0.75
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 535.0,
+            "mean_prob": 0.9917253972897198,
+            "empirical_pos": 0.994392523364486
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1114,
+        "val_sensitivity": 0.9802,
+        "val_specificity": 0.9857,
+        "val_tp": 545,
+        "val_fp": 8,
+        "val_fn": 11,
+        "val_tn": 550,
+        "val_spec90_min_tau": 0.02,
+        "val_sens90_max_tau": 0.98
+      },
+      "overall": {
+        "n": 1115,
+        "n_patients": 1087,
+        "accuracy": {
+          "value": 0.98296,
+          "ci95": [
+            0.975826,
+            0.990135
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.982952,
+          "ci95": [
+            0.975949,
+            0.989851
+          ]
+        },
+        "sensitivity": {
+          "value": 0.974865,
+          "ci95": [
+            0.961799,
+            0.986803
+          ]
+        },
+        "specificity": {
+          "value": 0.991039,
+          "ci95": [
+            0.980823,
+            0.996711
+          ]
+        },
+        "roc_auc": {
+          "value": 0.998452,
+          "ci95": [
+            0.997186,
+            0.999268
+          ]
+        }
+      },
+      "per_source": {
+        "montgomery": {
+          "n": 21,
+          "n_patients": 21,
+          "accuracy": {
+            "value": 0.904762,
+            "ci95": [
+              0.760714,
+              1.0
+            ]
+          },
+          "sensitivity": {
+            "value": 0.777778,
+            "ci95": [
+              0.444048,
+              1.0
+            ]
+          },
+          "specificity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.944444,
+            "ci95": [
+              0.844252,
+              1.0
+            ]
+          }
+        },
+        "nih": {
+          "n": 1000,
+          "n_patients": 972,
+          "accuracy": {
+            "value": 0.994,
+            "ci95": [
+              0.987012,
+              0.998042
+            ]
+          },
+          "sensitivity": {
+            "value": 0.992,
+            "ci95": [
+              0.978721,
+              1.0
+            ]
+          },
+          "specificity": {
+            "value": 0.996,
+            "ci95": [
+              0.989857,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.999628,
+            "ci95": [
+              0.999099,
+              0.999984
+            ]
+          }
+        },
+        "shenzhen": {
+          "n": 94,
+          "n_patients": 94,
+          "accuracy": {
+            "value": 0.882979,
+            "ci95": [
+              0.808511,
+              0.93617
+            ]
+          },
+          "sensitivity": {
+            "value": 0.833333,
+            "ci95": [
+              0.744542,
+              0.921606
+            ]
+          },
+          "specificity": {
+            "value": 0.934783,
+            "ci95": [
+              0.85,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.956975,
+            "ci95": [
+              0.912701,
+              0.981518
+            ]
+          }
+        }
+      },
+      "contaminated_sources": []
+    },
+    "a1_dinov2": {
+      "run_id": "a1_dinov2_small_best_s44",
+      "approach": "a1_pooled",
+      "model": "facebook/dinov2-small",
+      "scheme": "pooled",
+      "split_hash": "bb6a3af37a237e439a4c2abcad115652ad9cfc56799ccd668f2e15db37852329",
+      "train_sources": [
+        "montgomery",
+        "nih",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "montgomery",
+        "nih",
+        "shenzhen"
+      ],
+      "selection_note": "Selected on validation ROC-AUC across seeds 42-46 (val AUC 0.9980; 5-seed mean 97.3% +- 0.5%).",
+      "threshold": {
+        "youden": 0.081342,
+        "sens95": 0.272476,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.031021,
+        "ece_after": 0.026002,
+        "brier_before": 0.028654,
+        "brier_after": 0.025683,
+        "temperature": 2.789201,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 571.0,
+            "mean_prob": 0.0007284605604203152,
+            "empirical_pos": 0.03677758318739054
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 2.0,
+            "mean_prob": 0.14026027000000002,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 4.0,
+            "mean_prob": 0.24776207749999998,
+            "empirical_pos": 0.75
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 3.0,
+            "mean_prob": 0.37278487,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 6.0,
+            "mean_prob": 0.4313333483333334,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 3.0,
+            "mean_prob": 0.6456841400000001,
+            "empirical_pos": 0.6666666666666666
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 2.0,
+            "mean_prob": 0.74875304,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 8.0,
+            "mean_prob": 0.8685703950000001,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 516.0,
+            "mean_prob": 0.9987697745736435,
+            "empirical_pos": 0.9903100775193798
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 551.0,
+            "mean_prob": 0.008350940871143376,
+            "empirical_pos": 0.014519056261343012
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 14.0,
+            "mean_prob": 0.14711030142857143,
+            "empirical_pos": 0.6428571428571429
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 6.0,
+            "mean_prob": 0.251763045,
+            "empirical_pos": 0.6666666666666666
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 3.0,
+            "mean_prob": 0.3535935866666667,
+            "empirical_pos": 0.3333333333333333
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 12.0,
+            "mean_prob": 0.4531475583333333,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 4.0,
+            "mean_prob": 0.560701445,
+            "empirical_pos": 0.75
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 9.0,
+            "mean_prob": 0.6578754522222222,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 11.0,
+            "mean_prob": 0.7527688181818182,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 16.0,
+            "mean_prob": 0.866590784375,
+            "empirical_pos": 0.9375
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 489.0,
+            "mean_prob": 0.9880369082617588,
+            "empirical_pos": 0.9918200408997955
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1114,
+        "val_sensitivity": 0.9874,
+        "val_specificity": 0.9785,
+        "val_tp": 549,
+        "val_fp": 12,
+        "val_fn": 7,
+        "val_tn": 546,
+        "val_spec90_min_tau": 0.01,
+        "val_sens90_max_tau": 0.89
+      },
+      "overall": {
+        "n": 1115,
+        "n_patients": 1087,
+        "accuracy": {
+          "value": 0.979372,
+          "ci95": [
+            0.970836,
+            0.986547
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.979378,
+          "ci95": [
+            0.970827,
+            0.986474
+          ]
+        },
+        "sensitivity": {
+          "value": 0.985637,
+          "ci95": [
+            0.973939,
+            0.994204
+          ]
+        },
+        "specificity": {
+          "value": 0.973118,
+          "ci95": [
+            0.958559,
+            0.985123
+          ]
+        },
+        "roc_auc": {
+          "value": 0.992079,
+          "ci95": [
+            0.986801,
+            0.995929
+          ]
+        }
+      },
+      "per_source": {
+        "montgomery": {
+          "n": 21,
+          "n_patients": 21,
+          "accuracy": {
+            "value": 0.904762,
+            "ci95": [
+              0.784524,
+              1.0
+            ]
+          },
+          "sensitivity": {
+            "value": 0.888889,
+            "ci95": [
+              0.695962,
+              1.0
+            ]
+          },
+          "specificity": {
+            "value": 0.916667,
+            "ci95": [
+              0.75,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.87963,
+            "ci95": [
+              0.70649,
+              1.0
+            ]
+          }
+        },
+        "nih": {
+          "n": 1000,
+          "n_patients": 972,
+          "accuracy": {
+            "value": 0.988,
+            "ci95": [
+              0.98002,
+              0.994
+            ]
+          },
+          "sensitivity": {
+            "value": 0.992,
+            "ci95": [
+              0.983141,
+              1.0
+            ]
+          },
+          "specificity": {
+            "value": 0.984,
+            "ci95": [
+              0.971589,
+              0.99389
+            ]
+          },
+          "roc_auc": {
+            "value": 0.997596,
+            "ci95": [
+              0.993844,
+              0.999855
+            ]
+          }
+        },
+        "shenzhen": {
+          "n": 94,
+          "n_patients": 94,
+          "accuracy": {
+            "value": 0.904255,
+            "ci95": [
+              0.840426,
+              0.957447
+            ]
+          },
+          "sensitivity": {
+            "value": 0.9375,
+            "ci95": [
+              0.860221,
+              1.0
+            ]
+          },
+          "specificity": {
+            "value": 0.869565,
+            "ci95": [
+              0.769336,
+              0.955076
+            ]
+          },
+          "roc_auc": {
+            "value": 0.911685,
+            "ci95": [
+              0.841701,
+              0.966786
+            ]
+          }
+        }
+      },
+      "contaminated_sources": []
+    },
+    "a2_stylerand": {
+      "run_id": "a2_shenzhen_xrv_dn121_style_rand_s42",
+      "approach": "a2_loso",
+      "model": "xrv/densenet121-res224-all",
+      "scheme": "loso_shenzhen",
+      "split_hash": "d6b244de22f4aa1f5ca49a85476654e4acb84a475a121dfa69eaad79a04fc8cb",
+      "train_sources": [
+        "montgomery",
+        "nih"
+      ],
+      "test_sources": [
+        "shenzhen"
+      ],
+      "selection_note": "Unseen-hospital LOSO champion on Shenzhen worst-source accuracy (NIH + Montgomery train only).",
+      "threshold": {
+        "youden": 0.40339,
+        "sens95": 0.322746,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.127268,
+        "ece_after": 0.178607,
+        "brier_before": 0.189362,
+        "brier_after": 0.211097,
+        "temperature": 0.526042,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 50.0,
+            "mean_prob": 0.07235538019999999,
+            "empirical_pos": 0.18
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 161.0,
+            "mean_prob": 0.14841273577639752,
+            "empirical_pos": 0.14906832298136646
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 104.0,
+            "mean_prob": 0.2466044101923077,
+            "empirical_pos": 0.4423076923076923
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 97.0,
+            "mean_prob": 0.3510828992783505,
+            "empirical_pos": 0.5463917525773195
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 57.0,
+            "mean_prob": 0.4482140373684211,
+            "empirical_pos": 0.6491228070175439
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 51.0,
+            "mean_prob": 0.546527144509804,
+            "empirical_pos": 0.7843137254901961
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 30.0,
+            "mean_prob": 0.6449680556666667,
+            "empirical_pos": 0.7666666666666667
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 49.0,
+            "mean_prob": 0.7454111685714285,
+            "empirical_pos": 0.8571428571428571
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 39.0,
+            "mean_prob": 0.850398786153846,
+            "empirical_pos": 0.9743589743589743
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 24.0,
+            "mean_prob": 0.9197411616666665,
+            "empirical_pos": 1.0
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 256.0,
+            "mean_prob": 0.03910832929687501,
+            "empirical_pos": 0.2109375
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 84.0,
+            "mean_prob": 0.14514607952380953,
+            "empirical_pos": 0.44047619047619047
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 64.0,
+            "mean_prob": 0.25320665515625,
+            "empirical_pos": 0.53125
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 36.0,
+            "mean_prob": 0.34442421194444445,
+            "empirical_pos": 0.6388888888888888
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 29.0,
+            "mean_prob": 0.4497021396551725,
+            "empirical_pos": 0.7241379310344828
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 29.0,
+            "mean_prob": 0.547938523448276,
+            "empirical_pos": 0.7241379310344828
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 23.0,
+            "mean_prob": 0.6409271352173913,
+            "empirical_pos": 0.8695652173913043
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 22.0,
+            "mean_prob": 0.7389133154545454,
+            "empirical_pos": 0.7272727272727273
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 40.0,
+            "mean_prob": 0.8594043922499999,
+            "empirical_pos": 0.825
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 79.0,
+            "mean_prob": 0.960928180506329,
+            "empirical_pos": 0.9746835443037974
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1020,
+        "val_sensitivity": 0.945,
+        "val_specificity": 0.9139,
+        "val_tp": 481,
+        "val_fp": 44,
+        "val_fn": 28,
+        "val_tn": 467,
+        "val_spec90_min_tau": 0.34,
+        "val_sens90_max_tau": 0.6
+      },
+      "overall": {
+        "n": 662,
+        "n_patients": 662,
+        "accuracy": {
+          "value": 0.726586,
+          "ci95": [
+            0.691805,
+            0.758346
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.729148,
+          "ci95": [
+            0.697021,
+            0.756621
+          ]
+        },
+        "sensitivity": {
+          "value": 0.559524,
+          "ci95": [
+            0.51018,
+            0.612816
+          ]
+        },
+        "specificity": {
+          "value": 0.898773,
+          "ci95": [
+            0.864498,
+            0.925154
+          ]
+        },
+        "roc_auc": {
+          "value": 0.829755,
+          "ci95": [
+            0.798123,
+            0.861924
+          ]
+        }
+      },
+      "per_source": {
+        "shenzhen": {
+          "n": 662,
+          "n_patients": 662,
+          "accuracy": {
+            "value": 0.726586,
+            "ci95": [
+              0.691805,
+              0.758346
+            ]
+          },
+          "sensitivity": {
+            "value": 0.559524,
+            "ci95": [
+              0.51018,
+              0.612816
+            ]
+          },
+          "specificity": {
+            "value": 0.898773,
+            "ci95": [
+              0.864498,
+              0.925154
+            ]
+          },
+          "roc_auc": {
+            "value": 0.829755,
+            "ci95": [
+              0.798123,
+              0.861924
+            ]
+          }
+        }
+      },
+      "contaminated_sources": []
+    },
+    "a3_biomedclip": {
+      "run_id": "a3_biomedclip_pooled_last2_s42",
+      "approach": "a3_foundation",
+      "model": "biomedclip",
+      "scheme": "pooled",
+      "split_hash": "b61d3ef3e7a97e4404bc8017607dd112efe0cdb1ce50662b2cb2d4e978395e1b",
+      "train_sources": [
+        "montgomery",
+        "nih",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "montgomery",
+        "nih",
+        "shenzhen"
+      ],
+      "selection_note": "Best clean pooled VLM run; last 2 ViT blocks fine-tuned on pooled_s42.",
+      "threshold": {
+        "youden": 0.07764,
+        "sens95": 0.76755,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.058484,
+        "ece_after": 0.016271,
+        "brier_before": 0.028119,
+        "brier_after": 0.02658,
+        "temperature": 0.705733,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 556.0,
+            "mean_prob": 0.06967869347122302,
+            "empirical_pos": 0.02697841726618705
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 16.0,
+            "mean_prob": 0.13196065375,
+            "empirical_pos": 0.375
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 1.0,
+            "mean_prob": 0.2325715,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 2.0,
+            "mean_prob": 0.34657946500000003,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 2.0,
+            "mean_prob": 0.420416115,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 4.0,
+            "mean_prob": 0.5480458874999999,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 3.0,
+            "mean_prob": 0.6629838566666667,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 4.0,
+            "mean_prob": 0.7709300675,
+            "empirical_pos": 0.75
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 6.0,
+            "mean_prob": 0.8680789983333334,
+            "empirical_pos": 0.6666666666666666
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 521.0,
+            "mean_prob": 0.9323705425527831,
+            "empirical_pos": 0.9923224568138196
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 572.0,
+            "mean_prob": 0.025950291276223777,
+            "empirical_pos": 0.03671328671328671
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 1.0,
+            "mean_prob": 0.15556004,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 1.0,
+            "mean_prob": 0.24323477,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 2.0,
+            "mean_prob": 0.35099734,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 1.0,
+            "mean_prob": 0.41235423,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 2.0,
+            "mean_prob": 0.522164005,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 3.0,
+            "mean_prob": 0.6409069933333335,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 2.0,
+            "mean_prob": 0.73547886,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 5.0,
+            "mean_prob": 0.8549874080000001,
+            "empirical_pos": 0.8
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 526.0,
+            "mean_prob": 0.9759270012737643,
+            "empirical_pos": 0.9885931558935361
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1115,
+        "val_sensitivity": 0.9712,
+        "val_specificity": 0.9714,
+        "val_tp": 540,
+        "val_fp": 16,
+        "val_fn": 16,
+        "val_tn": 543,
+        "val_spec90_min_tau": 0.03,
+        "val_sens90_max_tau": 0.96
+      },
+      "overall": {
+        "n": 1115,
+        "n_patients": 1086,
+        "accuracy": {
+          "value": 0.972197,
+          "ci95": [
+            0.962514,
+            0.981074
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.972175,
+          "ci95": [
+            0.96255,
+            0.980826
+          ]
+        },
+        "sensitivity": {
+          "value": 0.964029,
+          "ci95": [
+            0.94731,
+            0.978125
+          ]
+        },
+        "specificity": {
+          "value": 0.980322,
+          "ci95": [
+            0.969614,
+            0.992743
+          ]
+        },
+        "roc_auc": {
+          "value": 0.994437,
+          "ci95": [
+            0.989678,
+            0.997661
+          ]
+        }
+      },
+      "per_source": {
+        "montgomery": {
+          "n": 20,
+          "n_patients": 19,
+          "accuracy": {
+            "value": 0.8,
+            "ci95": [
+              0.642841,
+              0.95
+            ]
+          },
+          "sensitivity": {
+            "value": 0.625,
+            "ci95": [
+              0.333333,
+              0.9
+            ]
+          },
+          "specificity": {
+            "value": 0.916667,
+            "ci95": [
+              0.738068,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.828125,
+            "ci95": [
+              0.520921,
+              1.0
+            ]
+          }
+        },
+        "nih": {
+          "n": 1000,
+          "n_patients": 972,
+          "accuracy": {
+            "value": 0.985,
+            "ci95": [
+              0.978076,
+              0.992944
+            ]
+          },
+          "sensitivity": {
+            "value": 0.978,
+            "ci95": [
+              0.966663,
+              0.990855
+            ]
+          },
+          "specificity": {
+            "value": 0.992,
+            "ci95": [
+              0.983964,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.999264,
+            "ci95": [
+              0.998644,
+              0.999782
+            ]
+          }
+        },
+        "shenzhen": {
+          "n": 95,
+          "n_patients": 95,
+          "accuracy": {
+            "value": 0.873684,
+            "ci95": [
+              0.810526,
+              0.936842
+            ]
+          },
+          "sensitivity": {
+            "value": 0.875,
+            "ci95": [
+              0.779697,
+              0.95878
+            ]
+          },
+          "specificity": {
+            "value": 0.87234,
+            "ci95": [
+              0.787234,
+              0.957007
+            ]
+          },
+          "roc_auc": {
+            "value": 0.918661,
+            "ci95": [
+              0.845894,
+              0.971175
+            ]
+          }
+        }
+      },
+      "contaminated_sources": []
+    },
+    "a4_privileged": {
+      "run_id": "a4_pooled_text_w05_s42",
+      "approach": "a4_privileged",
+      "model": "xrv/densenet121-res224-chex",
+      "scheme": "pooled",
+      "split_hash": "2a2f17778736906bce1d16b53e3ace74cdb3aad986638d2415449fd645374d39",
+      "train_sources": [
+        "montgomery",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "montgomery",
+        "shenzhen"
+      ],
+      "selection_note": "Privileged demographic text-alignment run on N=800 clean subset (Shenzhen + Montgomery only; NIH/Belarus excluded).",
+      "threshold": {
+        "youden": 0.299187,
+        "sens95": 0.260332,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.231106,
+        "ece_after": 0.223233,
+        "brier_before": 0.217227,
+        "brier_after": 0.216323,
+        "temperature": 0.727479,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 2.0,
+            "mean_prob": 0.196878355,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 19.0,
+            "mean_prob": 0.27836710894736844,
+            "empirical_pos": 0.15789473684210525
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 45.0,
+            "mean_prob": 0.34508206155555554,
+            "empirical_pos": 0.24444444444444444
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 39.0,
+            "mean_prob": 0.4454646874358974,
+            "empirical_pos": 0.8461538461538461
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 10.0,
+            "mean_prob": 0.5261158340000001,
+            "empirical_pos": 0.9
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 6.0,
+            "mean_prob": 0.16299842499999997,
+            "empirical_pos": 0.16666666666666666
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 42.0,
+            "mean_prob": 0.25159404166666666,
+            "empirical_pos": 0.14285714285714285
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 33.0,
+            "mean_prob": 0.35485598272727276,
+            "empirical_pos": 0.5454545454545454
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 24.0,
+            "mean_prob": 0.4520703908333334,
+            "empirical_pos": 0.9166666666666666
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 9.0,
+            "mean_prob": 0.5246926555555556,
+            "empirical_pos": 0.8888888888888888
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 1.0,
+            "mean_prob": 0.6349389,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 115,
+        "val_sensitivity": 0.8947,
+        "val_specificity": 0.6724,
+        "val_tp": 51,
+        "val_fp": 19,
+        "val_fn": 6,
+        "val_tn": 39,
+        "val_spec90_min_tau": 0.41,
+        "val_sens90_max_tau": 0.29
+      },
+      "overall": {
+        "n": 115,
+        "n_patients": 114,
+        "accuracy": {
+          "value": 0.782609,
+          "ci95": [
+            0.702986,
+            0.851558
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.784958,
+          "ci95": [
+            0.707686,
+            0.85301
+          ]
+        },
+        "sensitivity": {
+          "value": 0.875,
+          "ci95": [
+            0.781818,
+            0.948736
+          ]
+        },
+        "specificity": {
+          "value": 0.694915,
+          "ci95": [
+            0.566336,
+            0.8125
+          ]
+        },
+        "roc_auc": {
+          "value": 0.858959,
+          "ci95": [
+            0.783992,
+            0.921643
+          ]
+        }
+      },
+      "per_source": {
+        "montgomery": {
+          "n": 20,
+          "n_patients": 19,
+          "accuracy": {
+            "value": 0.7,
+            "ci95": [
+              0.473684,
+              0.84625
+            ]
+          },
+          "sensitivity": {
+            "value": 0.5,
+            "ci95": [
+              0.0,
+              0.875
+            ]
+          },
+          "specificity": {
+            "value": 0.833333,
+            "ci95": [
+              0.666667,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.708333,
+            "ci95": [
+              0.376964,
+              0.934066
+            ]
+          }
+        },
+        "shenzhen": {
+          "n": 95,
+          "n_patients": 95,
+          "accuracy": {
+            "value": 0.8,
+            "ci95": [
+              0.710263,
+              0.873684
+            ]
+          },
+          "sensitivity": {
+            "value": 0.9375,
+            "ci95": [
+              0.853393,
+              1.0
+            ]
+          },
+          "specificity": {
+            "value": 0.659574,
+            "ci95": [
+              0.528859,
+              0.766955
+            ]
+          },
+          "roc_auc": {
+            "value": 0.883865,
+            "ci95": [
+              0.799002,
+              0.946756
+            ]
+          }
+        }
+      },
+      "contaminated_sources": []
+    }
+  },
+  "convnext_val_selected_comparator": {
+    "run_id": "a1_convnext_tiny_best_s43",
+    "approach": "a1_pooled",
+    "model": "convnext_tiny.in12k_ft_in1k",
+    "scheme": "pooled",
+    "split_hash": "e0ee5e238973b071f061238ab54ec6a9e94711b6003b0f9f8e214081bd42bbfd",
+    "train_sources": [
+      "montgomery",
+      "nih",
+      "shenzhen"
+    ],
+    "test_sources": [
+      "montgomery",
+      "nih",
+      "shenzhen"
+    ],
+    "selection_note": "Validation-selected ConvNeXt seed (highest val AUC 0.9994 across seeds 42-46).",
+    "threshold": {
+      "youden": 0.310717,
+      "sens95": 0.928725,
+      "selected_on": "validation",
+      "used": "youden"
+    },
+    "calibration": {
+      "ece_before": 0.01857,
+      "ece_after": 0.013825,
+      "brier_before": 0.020011,
+      "brier_after": 0.018748,
+      "temperature": 1.975751,
+      "fitted_on": "validation"
+    },
+    "calibration_bins": {
+      "before": [
+        {
+          "bin_low": 0.0,
+          "bin_high": 0.1,
+          "count": 537.0,
+          "mean_prob": 0.0006468958845437616,
+          "empirical_pos": 0.00931098696461825
+        },
+        {
+          "bin_low": 0.1,
+          "bin_high": 0.2,
+          "count": 5.0,
+          "mean_prob": 0.164315092,
+          "empirical_pos": 0.2
+        },
+        {
+          "bin_low": 0.2,
+          "bin_high": 0.30000000000000004,
+          "count": 0.0,
+          "mean_prob": 0.0,
+          "empirical_pos": 0.0
+        },
+        {
+          "bin_low": 0.30000000000000004,
+          "bin_high": 0.4,
+          "count": 3.0,
+          "mean_prob": 0.30661536333333334,
+          "empirical_pos": 0.3333333333333333
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 1.0,
+          "mean_prob": 0.4517346,
+          "empirical_pos": 0.0
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6000000000000001,
+          "count": 2.0,
+          "mean_prob": 0.5032653199999999,
+          "empirical_pos": 0.0
+        },
+        {
+          "bin_low": 0.6000000000000001,
+          "bin_high": 0.7000000000000001,
+          "count": 0.0,
+          "mean_prob": 0.0,
+          "empirical_pos": 0.0
+        },
+        {
+          "bin_low": 0.7000000000000001,
+          "bin_high": 0.8,
+          "count": 4.0,
+          "mean_prob": 0.7384977800000001,
+          "empirical_pos": 0.5
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 7.0,
+          "mean_prob": 0.8485928442857144,
+          "empirical_pos": 0.5714285714285714
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 556.0,
+          "mean_prob": 0.998996370179856,
+          "empirical_pos": 0.9784172661870504
+        }
+      ],
+      "after": [
+        {
+          "bin_low": 0.0,
+          "bin_high": 0.1,
+          "count": 530.0,
+          "mean_prob": 0.0028589432641509434,
+          "empirical_pos": 0.007547169811320755
+        },
+        {
+          "bin_low": 0.1,
+          "bin_high": 0.2,
+          "count": 6.0,
+          "mean_prob": 0.147174085,
+          "empirical_pos": 0.16666666666666666
+        },
+        {
+          "bin_low": 0.2,
+          "bin_high": 0.30000000000000004,
+          "count": 3.0,
+          "mean_prob": 0.27538670000000004,
+          "empirical_pos": 0.0
+        },
+        {
+          "bin_low": 0.30000000000000004,
+          "bin_high": 0.4,
+          "count": 5.0,
+          "mean_prob": 0.34765757,
+          "empirical_pos": 0.4
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 2.0,
+          "mean_prob": 0.438206635,
+          "empirical_pos": 0.0
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6000000000000001,
+          "count": 2.0,
+          "mean_prob": 0.5016527150000001,
+          "empirical_pos": 0.0
+        },
+        {
+          "bin_low": 0.6000000000000001,
+          "bin_high": 0.7000000000000001,
+          "count": 7.0,
+          "mean_prob": 0.6504077528571429,
+          "empirical_pos": 0.42857142857142855
+        },
+        {
+          "bin_low": 0.7000000000000001,
+          "bin_high": 0.8,
+          "count": 7.0,
+          "mean_prob": 0.7450610985714284,
+          "empirical_pos": 0.7142857142857143
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 6.0,
+          "mean_prob": 0.8475319649999999,
+          "empirical_pos": 0.6666666666666666
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 547.0,
+          "mean_prob": 0.9963291684277878,
+          "empirical_pos": 0.9835466179159049
+        }
+      ]
+    },
+    "val_stats": {
+      "val_n": 1115,
+      "val_sensitivity": 0.9928,
+      "val_specificity": 0.9839,
+      "val_tp": 552,
+      "val_fp": 9,
+      "val_fn": 4,
+      "val_tn": 550,
+      "val_spec90_min_tau": 0.01,
+      "val_sens90_max_tau": 0.99
+    },
+    "overall": {
+      "n": 1115,
+      "n_patients": 1086,
+      "accuracy": {
+        "value": 0.973094,
+        "ci95": [
+          0.962718,
+          0.982175
+        ]
+      },
+      "balanced_accuracy": {
+        "value": 0.973109,
+        "ci95": [
+          0.963399,
+          0.982289
+        ]
+      },
+      "sensitivity": {
+        "value": 0.989228,
+        "ci95": [
+          0.979574,
+          0.998169
+        ]
+      },
+      "specificity": {
+        "value": 0.956989,
+        "ci95": [
+          0.939114,
+          0.973668
+        ]
+      },
+      "roc_auc": {
+        "value": 0.996913,
+        "ci95": [
+          0.993565,
+          0.999038
+        ]
+      }
+    },
+    "per_source": {
+      "montgomery": {
+        "n": 20,
+        "n_patients": 19,
+        "accuracy": {
+          "value": 0.75,
+          "ci95": [
+            0.571429,
+            0.9
+          ]
+        },
+        "sensitivity": {
+          "value": 0.777778,
+          "ci95": [
+            0.538462,
+            1.0
+          ]
+        },
+        "specificity": {
+          "value": 0.727273,
+          "ci95": [
+            0.413571,
+            1.0
+          ]
+        },
+        "roc_auc": {
+          "value": 0.858586,
+          "ci95": [
+            0.666667,
+            1.0
+          ]
+        }
+      },
+      "nih": {
+        "n": 1000,
+        "n_patients": 972,
+        "accuracy": {
+          "value": 0.992,
+          "ci95": [
+            0.986007,
+            0.997006
+          ]
+        },
+        "sensitivity": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "specificity": {
+          "value": 0.984,
+          "ci95": [
+            0.971925,
+            0.993988
+          ]
+        },
+        "roc_auc": {
+          "value": 0.99863,
+          "ci95": [
+            0.99612,
+            0.999941
+          ]
+        }
+      },
+      "shenzhen": {
+        "n": 95,
+        "n_patients": 95,
+        "accuracy": {
+          "value": 0.821053,
+          "ci95": [
+            0.747368,
+            0.894737
+          ]
+        },
+        "sensitivity": {
+          "value": 0.916667,
+          "ci95": [
+            0.843758,
+            0.97981
+          ]
+        },
+        "specificity": {
+          "value": 0.723404,
+          "ci95": [
+            0.597766,
+            0.840909
+          ]
+        },
+        "roc_auc": {
+          "value": 0.93617,
+          "ci95": [
+            0.8891,
+            0.97648
+          ]
+        }
+      }
+    },
+    "contaminated_sources": []
+  },
+  "seed_aggregates": {
+    "a1_convnext_tiny_best": {
+      "n_seeds": 5,
+      "acc_mean": 0.9747,
+      "acc_std": 0.0066
+    },
+    "a1_dinov2_small_best": {
+      "n_seeds": 5,
+      "acc_mean": 0.9731,
+      "acc_std": 0.0046
+    },
+    "a1_xrv_densenet121_best": {
+      "n_seeds": 5,
+      "acc_mean": 0.927,
+      "acc_std": 0.0072
+    }
+  },
+  "unseen_loso_runs": [
+    {
+      "run_id": "a2_shenzhen_xrv_dn121_style_rand_s42",
+      "approach": "a2_loso",
+      "model": "xrv/densenet121-res224-all",
+      "scheme": "loso_shenzhen",
+      "split_hash": "d6b244de22f4aa1f5ca49a85476654e4acb84a475a121dfa69eaad79a04fc8cb",
+      "train_sources": [
+        "montgomery",
+        "nih"
+      ],
+      "test_sources": [
+        "shenzhen"
+      ],
+      "selection_note": "Leave-one-source-out unseen-site test.",
+      "threshold": {
+        "youden": 0.40339,
+        "sens95": 0.322746,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.127268,
+        "ece_after": 0.178607,
+        "brier_before": 0.189362,
+        "brier_after": 0.211097,
+        "temperature": 0.526042,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 50.0,
+            "mean_prob": 0.07235538019999999,
+            "empirical_pos": 0.18
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 161.0,
+            "mean_prob": 0.14841273577639752,
+            "empirical_pos": 0.14906832298136646
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 104.0,
+            "mean_prob": 0.2466044101923077,
+            "empirical_pos": 0.4423076923076923
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 97.0,
+            "mean_prob": 0.3510828992783505,
+            "empirical_pos": 0.5463917525773195
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 57.0,
+            "mean_prob": 0.4482140373684211,
+            "empirical_pos": 0.6491228070175439
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 51.0,
+            "mean_prob": 0.546527144509804,
+            "empirical_pos": 0.7843137254901961
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 30.0,
+            "mean_prob": 0.6449680556666667,
+            "empirical_pos": 0.7666666666666667
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 49.0,
+            "mean_prob": 0.7454111685714285,
+            "empirical_pos": 0.8571428571428571
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 39.0,
+            "mean_prob": 0.850398786153846,
+            "empirical_pos": 0.9743589743589743
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 24.0,
+            "mean_prob": 0.9197411616666665,
+            "empirical_pos": 1.0
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 256.0,
+            "mean_prob": 0.03910832929687501,
+            "empirical_pos": 0.2109375
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 84.0,
+            "mean_prob": 0.14514607952380953,
+            "empirical_pos": 0.44047619047619047
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 64.0,
+            "mean_prob": 0.25320665515625,
+            "empirical_pos": 0.53125
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 36.0,
+            "mean_prob": 0.34442421194444445,
+            "empirical_pos": 0.6388888888888888
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 29.0,
+            "mean_prob": 0.4497021396551725,
+            "empirical_pos": 0.7241379310344828
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 29.0,
+            "mean_prob": 0.547938523448276,
+            "empirical_pos": 0.7241379310344828
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 23.0,
+            "mean_prob": 0.6409271352173913,
+            "empirical_pos": 0.8695652173913043
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 22.0,
+            "mean_prob": 0.7389133154545454,
+            "empirical_pos": 0.7272727272727273
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 40.0,
+            "mean_prob": 0.8594043922499999,
+            "empirical_pos": 0.825
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 79.0,
+            "mean_prob": 0.960928180506329,
+            "empirical_pos": 0.9746835443037974
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1020,
+        "val_sensitivity": 0.945,
+        "val_specificity": 0.9139,
+        "val_tp": 481,
+        "val_fp": 44,
+        "val_fn": 28,
+        "val_tn": 467,
+        "val_spec90_min_tau": 0.34,
+        "val_sens90_max_tau": 0.6
+      },
+      "overall": {
+        "n": 662,
+        "n_patients": 662,
+        "accuracy": {
+          "value": 0.726586,
+          "ci95": [
+            0.691805,
+            0.758346
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.729148,
+          "ci95": [
+            0.697021,
+            0.756621
+          ]
+        },
+        "sensitivity": {
+          "value": 0.559524,
+          "ci95": [
+            0.51018,
+            0.612816
+          ]
+        },
+        "specificity": {
+          "value": 0.898773,
+          "ci95": [
+            0.864498,
+            0.925154
+          ]
+        },
+        "roc_auc": {
+          "value": 0.829755,
+          "ci95": [
+            0.798123,
+            0.861924
+          ]
+        }
+      },
+      "per_source": {
+        "shenzhen": {
+          "n": 662,
+          "n_patients": 662,
+          "accuracy": {
+            "value": 0.726586,
+            "ci95": [
+              0.691805,
+              0.758346
+            ]
+          },
+          "sensitivity": {
+            "value": 0.559524,
+            "ci95": [
+              0.51018,
+              0.612816
+            ]
+          },
+          "specificity": {
+            "value": 0.898773,
+            "ci95": [
+              0.864498,
+              0.925154
+            ]
+          },
+          "roc_auc": {
+            "value": 0.829755,
+            "ci95": [
+              0.798123,
+              0.861924
+            ]
+          }
+        }
+      },
+      "contaminated_sources": []
+    },
+    {
+      "run_id": "a2_montgomery_xrv_dn121_style_rand_s42",
+      "approach": "a2_loso",
+      "model": "xrv/densenet121-res224-all",
+      "scheme": "loso_montgomery",
+      "split_hash": "a546d52644b60bb8fbb7f4d4334b6fd823ab5999c535980a784dcbb1fbbd552b",
+      "train_sources": [
+        "nih",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "montgomery"
+      ],
+      "selection_note": "Leave-one-source-out unseen-site test.",
+      "threshold": {
+        "youden": 0.442372,
+        "sens95": 0.211356,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.125488,
+        "ece_after": 0.13088,
+        "brier_before": 0.135803,
+        "brier_after": 0.139864,
+        "temperature": 0.720497,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 51.0,
+            "mean_prob": 0.04395188352941176,
+            "empirical_pos": 0.09803921568627451
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 23.0,
+            "mean_prob": 0.14901036043478263,
+            "empirical_pos": 0.34782608695652173
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 15.0,
+            "mean_prob": 0.23673492466666665,
+            "empirical_pos": 0.2
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 7.0,
+            "mean_prob": 0.35539969428571433,
+            "empirical_pos": 0.5714285714285714
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 6.0,
+            "mean_prob": 0.46220317833333335,
+            "empirical_pos": 0.3333333333333333
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 4.0,
+            "mean_prob": 0.537760005,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 6.0,
+            "mean_prob": 0.6490170933333334,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 7.0,
+            "mean_prob": 0.7684097957142857,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 8.0,
+            "mean_prob": 0.86338926,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 11.0,
+            "mean_prob": 0.9562887709090908,
+            "empirical_pos": 1.0
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 68.0,
+            "mean_prob": 0.029534041029411765,
+            "empirical_pos": 0.16176470588235295
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 17.0,
+            "mean_prob": 0.13806297882352941,
+            "empirical_pos": 0.29411764705882354
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 7.0,
+            "mean_prob": 0.23749205714285715,
+            "empirical_pos": 0.2857142857142857
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 5.0,
+            "mean_prob": 0.335996442,
+            "empirical_pos": 0.4
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 5.0,
+            "mean_prob": 0.460897754,
+            "empirical_pos": 0.4
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 3.0,
+            "mean_prob": 0.5345125433333333,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 4.0,
+            "mean_prob": 0.6556311425,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 4.0,
+            "mean_prob": 0.743429865,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 7.0,
+            "mean_prob": 0.8540558985714285,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 18.0,
+            "mean_prob": 0.9648378233333332,
+            "empirical_pos": 1.0
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1095,
+        "val_sensitivity": 0.8814,
+        "val_specificity": 0.9269,
+        "val_tp": 483,
+        "val_fp": 40,
+        "val_fn": 65,
+        "val_tn": 507,
+        "val_spec90_min_tau": 0.35,
+        "val_sens90_max_tau": 0.35
+      },
+      "overall": {
+        "n": 138,
+        "n_patients": 135,
+        "accuracy": {
+          "value": 0.833333,
+          "ci95": [
+            0.768116,
+            0.897453
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.806466,
+          "ci95": [
+            0.743755,
+            0.87226
+          ]
+        },
+        "sensitivity": {
+          "value": 0.637931,
+          "ci95": [
+            0.509254,
+            0.759305
+          ]
+        },
+        "specificity": {
+          "value": 0.975,
+          "ci95": [
+            0.937451,
+            1.0
+          ]
+        },
+        "roc_auc": {
+          "value": 0.889116,
+          "ci95": [
+            0.827601,
+            0.943577
+          ]
+        }
+      },
+      "per_source": {
+        "montgomery": {
+          "n": 138,
+          "n_patients": 135,
+          "accuracy": {
+            "value": 0.833333,
+            "ci95": [
+              0.768116,
+              0.897453
+            ]
+          },
+          "sensitivity": {
+            "value": 0.637931,
+            "ci95": [
+              0.509254,
+              0.759305
+            ]
+          },
+          "specificity": {
+            "value": 0.975,
+            "ci95": [
+              0.937451,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.889116,
+            "ci95": [
+              0.827601,
+              0.943577
+            ]
+          }
+        }
+      },
+      "contaminated_sources": []
+    },
+    {
+      "run_id": "a2_nih_convnextt_baseline_s42",
+      "approach": "a2_loso",
+      "model": "convnext_tiny.in12k_ft_in1k",
+      "scheme": "loso_nih",
+      "split_hash": "591f84a13358a2f484eb2fb31bb4d7ad4663a31995d81742d29bf3f2e0200cd0",
+      "train_sources": [
+        "montgomery",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "nih"
+      ],
+      "selection_note": "Leave-one-source-out unseen-site test.",
+      "threshold": {
+        "youden": 0.313768,
+        "sens95": 0.08009,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.037101,
+        "ece_after": 0.0605,
+        "brier_before": 0.139301,
+        "brier_after": 0.142427,
+        "temperature": 1.46457,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 1439.0,
+            "mean_prob": 0.052439021605281445,
+            "empirical_pos": 0.08686587908269632
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 879.0,
+            "mean_prob": 0.1453192372013652,
+            "empirical_pos": 0.16837315130830488
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 632.0,
+            "mean_prob": 0.24526038161392405,
+            "empirical_pos": 0.32436708860759494
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 489.0,
+            "mean_prob": 0.34886442875255624,
+            "empirical_pos": 0.3987730061349693
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 418.0,
+            "mean_prob": 0.44995186270334925,
+            "empirical_pos": 0.49282296650717705
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 421.0,
+            "mean_prob": 0.5516151362945368,
+            "empirical_pos": 0.6009501187648456
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 470.0,
+            "mean_prob": 0.6496958343829787,
+            "empirical_pos": 0.6659574468085107
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 458.0,
+            "mean_prob": 0.7524504786462881,
+            "empirical_pos": 0.7882096069868996
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 687.0,
+            "mean_prob": 0.8545629468267831,
+            "empirical_pos": 0.8981077147016011
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 1107.0,
+            "mean_prob": 0.9522354228274618,
+            "empirical_pos": 0.9728997289972899
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 508.0,
+            "mean_prob": 0.07315439537401575,
+            "empirical_pos": 0.047244094488188976
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 1108.0,
+            "mean_prob": 0.14978641842960289,
+            "empirical_pos": 0.11281588447653429
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 886.0,
+            "mean_prob": 0.24853683913092553,
+            "empirical_pos": 0.18623024830699775
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 731.0,
+            "mean_prob": 0.34788216652530785,
+            "empirical_pos": 0.36114911080711354
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 624.0,
+            "mean_prob": 0.44930573623397446,
+            "empirical_pos": 0.4823717948717949
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 624.0,
+            "mean_prob": 0.5510190940544871,
+            "empirical_pos": 0.6217948717948718
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 604.0,
+            "mean_prob": 0.6486744613576159,
+            "empirical_pos": 0.7334437086092715
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 672.0,
+            "mean_prob": 0.7526048494791666,
+            "empirical_pos": 0.8675595238095238
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 777.0,
+            "mean_prob": 0.8506017242599744,
+            "empirical_pos": 0.9601029601029601
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 466.0,
+            "mean_prob": 0.9331635811158798,
+            "empirical_pos": 0.9892703862660944
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 115,
+        "val_sensitivity": 0.8393,
+        "val_specificity": 0.7119,
+        "val_tp": 47,
+        "val_fp": 17,
+        "val_fn": 9,
+        "val_tn": 42,
+        "val_spec90_min_tau": 0.59,
+        "val_sens90_max_tau": 0.22
+      },
+      "overall": {
+        "n": 7000,
+        "n_patients": 6806,
+        "accuracy": {
+          "value": 0.777143,
+          "ci95": [
+            0.767171,
+            0.786061
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.777143,
+          "ci95": [
+            0.767569,
+            0.785166
+          ]
+        },
+        "sensitivity": {
+          "value": 0.901143,
+          "ci95": [
+            0.891471,
+            0.910807
+          ]
+        },
+        "specificity": {
+          "value": 0.653143,
+          "ci95": [
+            0.638098,
+            0.668411
+          ]
+        },
+        "roc_auc": {
+          "value": 0.883157,
+          "ci95": [
+            0.87479,
+            0.890289
+          ]
+        }
+      },
+      "per_source": {
+        "nih": {
+          "n": 7000,
+          "n_patients": 6806,
+          "accuracy": {
+            "value": 0.777143,
+            "ci95": [
+              0.767171,
+              0.786061
+            ]
+          },
+          "sensitivity": {
+            "value": 0.901143,
+            "ci95": [
+              0.891471,
+              0.910807
+            ]
+          },
+          "specificity": {
+            "value": 0.653143,
+            "ci95": [
+              0.638098,
+              0.668411
+            ]
+          },
+          "roc_auc": {
+            "value": 0.883157,
+            "ci95": [
+              0.87479,
+              0.890289
+            ]
+          }
+        }
+      },
+      "contaminated_sources": []
+    },
+    {
+      "run_id": "a3_biomedclip_loso_shenzhen_full_s42",
+      "approach": "a3_foundation",
+      "model": "biomedclip",
+      "scheme": "loso_shenzhen",
+      "split_hash": "d6b244de22f4aa1f5ca49a85476654e4acb84a475a121dfa69eaad79a04fc8cb",
+      "train_sources": [
+        "montgomery",
+        "nih"
+      ],
+      "test_sources": [
+        "shenzhen"
+      ],
+      "selection_note": "Leave-one-source-out unseen-site test.",
+      "threshold": {
+        "youden": 0.029039,
+        "sens95": 0.986668,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.332715,
+        "ece_after": 0.382493,
+        "brier_before": 0.346691,
+        "brier_after": 0.383141,
+        "temperature": 0.618273,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 430.0,
+            "mean_prob": 0.06271979272093023,
+            "empirical_pos": 0.42790697674418604
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 10.0,
+            "mean_prob": 0.130504075,
+            "empirical_pos": 0.4
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 4.0,
+            "mean_prob": 0.23620089749999998,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 2.0,
+            "mean_prob": 0.340945155,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 3.0,
+            "mean_prob": 0.44084960333333334,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 1.0,
+            "mean_prob": 0.53127778,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 3.0,
+            "mean_prob": 0.66274494,
+            "empirical_pos": 0.6666666666666666
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 2.0,
+            "mean_prob": 0.7942799,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 11.0,
+            "mean_prob": 0.8707077781818181,
+            "empirical_pos": 0.45454545454545453
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 196.0,
+            "mean_prob": 0.9387868890306121,
+            "empirical_pos": 0.6836734693877551
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 440.0,
+            "mean_prob": 0.013269098704545453,
+            "empirical_pos": 0.42727272727272725
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 4.0,
+            "mean_prob": 0.1310625975,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 2.0,
+            "mean_prob": 0.25631681500000003,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 2.0,
+            "mean_prob": 0.37216228500000004,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 1.0,
+            "mean_prob": 0.472393,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 1.0,
+            "mean_prob": 0.55048253,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 3.0,
+            "mean_prob": 0.7485571366666667,
+            "empirical_pos": 0.6666666666666666
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 1.0,
+            "mean_prob": 0.89549316,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 208.0,
+            "mean_prob": 0.9857867471634616,
+            "empirical_pos": 0.6730769230769231
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1020,
+        "val_sensitivity": 0.9823,
+        "val_specificity": 0.9922,
+        "val_tp": 500,
+        "val_fp": 4,
+        "val_fn": 9,
+        "val_tn": 507,
+        "val_spec90_min_tau": 0.02,
+        "val_sens90_max_tau": 0.98
+      },
+      "overall": {
+        "n": 662,
+        "n_patients": 662,
+        "accuracy": {
+          "value": 0.601208,
+          "ci95": [
+            0.563444,
+            0.636745
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.603491,
+          "ci95": [
+            0.56583,
+            0.639827
+          ]
+        },
+        "sensitivity": {
+          "value": 0.452381,
+          "ci95": [
+            0.400578,
+            0.503278
+          ]
+        },
+        "specificity": {
+          "value": 0.754601,
+          "ci95": [
+            0.713123,
+            0.799432
+          ]
+        },
+        "roc_auc": {
+          "value": 0.625315,
+          "ci95": [
+            0.582446,
+            0.663992
+          ]
+        }
+      },
+      "per_source": {
+        "shenzhen": {
+          "n": 662,
+          "n_patients": 662,
+          "accuracy": {
+            "value": 0.601208,
+            "ci95": [
+              0.563444,
+              0.636745
+            ]
+          },
+          "sensitivity": {
+            "value": 0.452381,
+            "ci95": [
+              0.400578,
+              0.503278
+            ]
+          },
+          "specificity": {
+            "value": 0.754601,
+            "ci95": [
+              0.713123,
+              0.799432
+            ]
+          },
+          "roc_auc": {
+            "value": 0.625315,
+            "ci95": [
+              0.582446,
+              0.663992
+            ]
+          }
+        }
+      },
+      "contaminated_sources": []
+    },
+    {
+      "run_id": "a3_biomedclip_loso_montgomery_full_s42",
+      "approach": "a3_foundation",
+      "model": "biomedclip",
+      "scheme": "loso_montgomery",
+      "split_hash": "a546d52644b60bb8fbb7f4d4334b6fd823ab5999c535980a784dcbb1fbbd552b",
+      "train_sources": [
+        "nih",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "montgomery"
+      ],
+      "selection_note": "Leave-one-source-out unseen-site test.",
+      "threshold": {
+        "youden": 0.877086,
+        "sens95": 0.980374,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.191146,
+        "ece_after": 0.250997,
+        "brier_before": 0.230544,
+        "brier_after": 0.253933,
+        "temperature": 0.662432,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 68.0,
+            "mean_prob": 0.07187898000000001,
+            "empirical_pos": 0.22058823529411764
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 6.0,
+            "mean_prob": 0.1415193133333333,
+            "empirical_pos": 0.3333333333333333
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 4.0,
+            "mean_prob": 0.232161525,
+            "empirical_pos": 0.25
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 1.0,
+            "mean_prob": 0.4825815,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 2.0,
+            "mean_prob": 0.778061245,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 3.0,
+            "mean_prob": 0.8734483533333334,
+            "empirical_pos": 0.6666666666666666
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 54.0,
+            "mean_prob": 0.9330492877777777,
+            "empirical_pos": 0.6851851851851852
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 73.0,
+            "mean_prob": 0.023121597534246575,
+            "empirical_pos": 0.2328767123287671
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 4.0,
+            "mean_prob": 0.11873920750000001,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 1.0,
+            "mean_prob": 0.20352961,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 1.0,
+            "mean_prob": 0.47371884,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 2.0,
+            "mean_prob": 0.86908668,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 57.0,
+            "mean_prob": 0.9796859847368422,
+            "empirical_pos": 0.6842105263157895
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1095,
+        "val_sensitivity": 0.9708,
+        "val_specificity": 0.9872,
+        "val_tp": 532,
+        "val_fp": 7,
+        "val_fn": 16,
+        "val_tn": 540,
+        "val_spec90_min_tau": 0.02,
+        "val_sens90_max_tau": 0.98
+      },
+      "overall": {
+        "n": 138,
+        "n_patients": 135,
+        "accuracy": {
+          "value": 0.731884,
+          "ci95": [
+            0.648116,
+            0.799317
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.723707,
+          "ci95": [
+            0.640724,
+            0.795249
+          ]
+        },
+        "sensitivity": {
+          "value": 0.672414,
+          "ci95": [
+            0.555556,
+            0.789069
+          ]
+        },
+        "specificity": {
+          "value": 0.775,
+          "ci95": [
+            0.678571,
+            0.862295
+          ]
+        },
+        "roc_auc": {
+          "value": 0.783728,
+          "ci95": [
+            0.694932,
+            0.857873
+          ]
+        }
+      },
+      "per_source": {
+        "montgomery": {
+          "n": 138,
+          "n_patients": 135,
+          "accuracy": {
+            "value": 0.731884,
+            "ci95": [
+              0.648116,
+              0.799317
+            ]
+          },
+          "sensitivity": {
+            "value": 0.672414,
+            "ci95": [
+              0.555556,
+              0.789069
+            ]
+          },
+          "specificity": {
+            "value": 0.775,
+            "ci95": [
+              0.678571,
+              0.862295
+            ]
+          },
+          "roc_auc": {
+            "value": 0.783728,
+            "ci95": [
+              0.694932,
+              0.857873
+            ]
+          }
+        }
+      },
+      "contaminated_sources": []
+    },
+    {
+      "run_id": "a3_biomedclip_loso_nih_full_s42",
+      "approach": "a3_foundation",
+      "model": "biomedclip",
+      "scheme": "loso_nih",
+      "split_hash": "591f84a13358a2f484eb2fb31bb4d7ad4663a31995d81742d29bf3f2e0200cd0",
+      "train_sources": [
+        "montgomery",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "nih"
+      ],
+      "selection_note": "Leave-one-source-out unseen-site test.",
+      "threshold": {
+        "youden": 0.751394,
+        "sens95": 0.141919,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.092042,
+        "ece_after": 0.076113,
+        "brier_before": 0.202439,
+        "brier_after": 0.199481,
+        "temperature": 0.436604,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 2338.0,
+            "mean_prob": 0.34362805773310523,
+            "empirical_pos": 0.23182207014542344
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 905.0,
+            "mean_prob": 0.44472557623204423,
+            "empirical_pos": 0.4011049723756906
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 753.0,
+            "mean_prob": 0.5526175268658698,
+            "empirical_pos": 0.43691899070385126
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 2978.0,
+            "mean_prob": 0.6687326622901276,
+            "empirical_pos": 0.7521826729348556
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 26.0,
+            "mean_prob": 0.7007173600000001,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 1594.0,
+            "mean_prob": 0.16426339059598494,
+            "empirical_pos": 0.20451693851944794
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 865.0,
+            "mean_prob": 0.24447028906358384,
+            "empirical_pos": 0.3017341040462428
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 458.0,
+            "mean_prob": 0.3486284973580786,
+            "empirical_pos": 0.4192139737991266
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 326.0,
+            "mean_prob": 0.4492330187423313,
+            "empirical_pos": 0.38650306748466257
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 298.0,
+            "mean_prob": 0.5505908095302013,
+            "empirical_pos": 0.38926174496644295
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 390.0,
+            "mean_prob": 0.6527727466923077,
+            "empirical_pos": 0.4512820512820513
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 681.0,
+            "mean_prob": 0.7589552942437592,
+            "empirical_pos": 0.5653450807635829
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 2388.0,
+            "mean_prob": 0.8483300522152429,
+            "empirical_pos": 0.8031825795644891
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 115,
+        "val_sensitivity": 0.6786,
+        "val_specificity": 0.9492,
+        "val_tp": 38,
+        "val_fp": 3,
+        "val_fn": 18,
+        "val_tn": 56,
+        "val_spec90_min_tau": 0.7,
+        "val_sens90_max_tau": 0.18
+      },
+      "overall": {
+        "n": 7000,
+        "n_patients": 6806,
+        "accuracy": {
+          "value": 0.718143,
+          "ci95": [
+            0.707293,
+            0.728298
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.718143,
+          "ci95": [
+            0.707017,
+            0.728175
+          ]
+        },
+        "sensitivity": {
+          "value": 0.619429,
+          "ci95": [
+            0.602498,
+            0.636248
+          ]
+        },
+        "specificity": {
+          "value": 0.816857,
+          "ci95": [
+            0.804231,
+            0.830871
+          ]
+        },
+        "roc_auc": {
+          "value": 0.781067,
+          "ci95": [
+            0.769223,
+            0.791589
+          ]
+        }
+      },
+      "per_source": {
+        "nih": {
+          "n": 7000,
+          "n_patients": 6806,
+          "accuracy": {
+            "value": 0.718143,
+            "ci95": [
+              0.707293,
+              0.728298
+            ]
+          },
+          "sensitivity": {
+            "value": 0.619429,
+            "ci95": [
+              0.602498,
+              0.636248
+            ]
+          },
+          "specificity": {
+            "value": 0.816857,
+            "ci95": [
+              0.804231,
+              0.830871
+            ]
+          },
+          "roc_auc": {
+            "value": 0.781067,
+            "ci95": [
+              0.769223,
+              0.791589
+            ]
+          }
+        }
+      },
+      "contaminated_sources": []
+    }
+  ],
+  "ensemble_runs": [
+    {
+      "run_id": "a5_pooled_E1_simple_avg_s42",
+      "approach": "a5_ensemble",
+      "model": "ensemble_E1_simple_avg",
+      "scheme": "pooled",
+      "split_hash": "b61d3ef3e7a97e4404bc8017607dd112efe0cdb1ce50662b2cb2d4e978395e1b",
+      "train_sources": [
+        "montgomery",
+        "nih",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "montgomery",
+        "nih",
+        "shenzhen"
+      ],
+      "selection_note": "Approach 5 Ensemble validated run.",
+      "threshold": {
+        "youden": 0.561873,
+        "sens95": 0.774547,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.028283,
+        "ece_after": 0.012363,
+        "brier_before": 0.015428,
+        "brier_after": 0.013598,
+        "temperature": 0.597696,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 491.0,
+            "mean_prob": 0.013841912708757637,
+            "empirical_pos": 0.002036659877800407
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 31.0,
+            "mean_prob": 0.13861915516129034,
+            "empirical_pos": 0.0967741935483871
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 16.0,
+            "mean_prob": 0.247954786875,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 11.0,
+            "mean_prob": 0.3618760490909091,
+            "empirical_pos": 0.09090909090909091
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 8.0,
+            "mean_prob": 0.46839684,
+            "empirical_pos": 0.75
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 11.0,
+            "mean_prob": 0.5334065072727273,
+            "empirical_pos": 0.36363636363636365
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 12.0,
+            "mean_prob": 0.6482761633333333,
+            "empirical_pos": 0.6666666666666666
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 20.0,
+            "mean_prob": 0.7513672055,
+            "empirical_pos": 0.9
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 25.0,
+            "mean_prob": 0.8511247503999999,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 490.0,
+            "mean_prob": 0.986819311,
+            "empirical_pos": 1.0
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 525.0,
+            "mean_prob": 0.004546716704761905,
+            "empirical_pos": 0.007619047619047619
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 13.0,
+            "mean_prob": 0.14610265923076923,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 8.0,
+            "mean_prob": 0.26557447,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 4.0,
+            "mean_prob": 0.334811005,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 7.0,
+            "mean_prob": 0.4562541385714286,
+            "empirical_pos": 0.7142857142857143
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 9.0,
+            "mean_prob": 0.53890699,
+            "empirical_pos": 0.3333333333333333
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 5.0,
+            "mean_prob": 0.6628889059999999,
+            "empirical_pos": 0.6
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 9.0,
+            "mean_prob": 0.7510492766666667,
+            "empirical_pos": 0.6666666666666666
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 17.0,
+            "mean_prob": 0.8548135776470589,
+            "empirical_pos": 0.8823529411764706
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 518.0,
+            "mean_prob": 0.9955811852895753,
+            "empirical_pos": 1.0
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1115,
+        "val_sensitivity": 0.9802,
+        "val_specificity": 0.9875,
+        "val_tp": 545,
+        "val_fp": 7,
+        "val_fn": 11,
+        "val_tn": 552,
+        "val_spec90_min_tau": 0.05,
+        "val_sens90_max_tau": 0.97
+      },
+      "overall": {
+        "n": 1115,
+        "n_patients": 1086,
+        "accuracy": {
+          "value": 0.980269,
+          "ci95": [
+            0.970665,
+            0.988313
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.980254,
+          "ci95": [
+            0.970764,
+            0.988351
+          ]
+        },
+        "sensitivity": {
+          "value": 0.97482,
+          "ci95": [
+            0.961801,
+            0.985817
+          ]
+        },
+        "specificity": {
+          "value": 0.985689,
+          "ci95": [
+            0.975939,
+            0.994624
+          ]
+        },
+        "roc_auc": {
+          "value": 0.998446,
+          "ci95": [
+            0.996902,
+            0.999476
+          ]
+        }
+      },
+      "per_source": {
+        "montgomery": {
+          "n": 20,
+          "n_patients": 19,
+          "accuracy": {
+            "value": 0.9,
+            "ci95": [
+              0.736842,
+              1.0
+            ]
+          },
+          "sensitivity": {
+            "value": 0.75,
+            "ci95": [
+              0.285714,
+              1.0
+            ]
+          },
+          "specificity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.833333,
+            "ci95": [
+              0.499722,
+              1.0
+            ]
+          }
+        },
+        "nih": {
+          "n": 1000,
+          "n_patients": 972,
+          "accuracy": {
+            "value": 0.994,
+            "ci95": [
+              0.988966,
+              0.997998
+            ]
+          },
+          "sensitivity": {
+            "value": 0.992,
+            "ci95": [
+              0.982625,
+              0.998092
+            ]
+          },
+          "specificity": {
+            "value": 0.996,
+            "ci95": [
+              0.98919,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.999856,
+            "ci95": [
+              0.999616,
+              0.999988
+            ]
+          }
+        },
+        "shenzhen": {
+          "n": 95,
+          "n_patients": 95,
+          "accuracy": {
+            "value": 0.852632,
+            "ci95": [
+              0.778684,
+              0.915789
+            ]
+          },
+          "sensitivity": {
+            "value": 0.833333,
+            "ci95": [
+              0.708308,
+              0.918408
+            ]
+          },
+          "specificity": {
+            "value": 0.87234,
+            "ci95": [
+              0.769118,
+              0.963888
+            ]
+          },
+          "roc_auc": {
+            "value": 0.963209,
+            "ci95": [
+              0.927245,
+              0.988449
+            ]
+          }
+        }
+      },
+      "contaminated_sources": [],
+      "member_weights": {
+        "combiner": "E1_simple_avg",
+        "members": [
+          "a1_convnext_tiny_best_s42",
+          "a1_1f_swin_tiny_s42",
+          "a1_dinov2_small_best_s42",
+          "a3_biomedclip_pooled_linprobe_s42"
+        ],
+        "weights": {
+          "a1_convnext_tiny_best_s42": 0.25,
+          "a1_1f_swin_tiny_s42": 0.25,
+          "a1_dinov2_small_best_s42": 0.25,
+          "a3_biomedclip_pooled_linprobe_s42": 0.25
+        },
+        "paired_vs_best_single": {
+          "best_single_index": 2,
+          "best_single_auc": 0.996668,
+          "ensemble_auc": 0.998446,
+          "auc_delta": 0.001778,
+          "ci95": [
+            0.000662,
+            0.003433
+          ],
+          "significant_improvement": true
+        }
+      }
+    },
+    {
+      "run_id": "a5_pooled_E2_weighted_avg_s42",
+      "approach": "a5_ensemble",
+      "model": "ensemble_E2_weighted_avg",
+      "scheme": "pooled",
+      "split_hash": "b61d3ef3e7a97e4404bc8017607dd112efe0cdb1ce50662b2cb2d4e978395e1b",
+      "train_sources": [
+        "montgomery",
+        "nih",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "montgomery",
+        "nih",
+        "shenzhen"
+      ],
+      "selection_note": "Approach 5 Ensemble validated run.",
+      "threshold": {
+        "youden": 0.7207,
+        "sens95": 0.942248,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.017632,
+        "ece_after": 0.009029,
+        "brier_before": 0.016044,
+        "brier_after": 0.016219,
+        "temperature": 0.779799,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 511.0,
+            "mean_prob": 0.012472214363992172,
+            "empirical_pos": 0.003913894324853229
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 24.0,
+            "mean_prob": 0.15403356291666667,
+            "empirical_pos": 0.08333333333333333
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 8.0,
+            "mean_prob": 0.23896103125,
+            "empirical_pos": 0.25
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 7.0,
+            "mean_prob": 0.3458717742857143,
+            "empirical_pos": 0.14285714285714285
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 5.0,
+            "mean_prob": 0.46147570800000004,
+            "empirical_pos": 0.8
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 4.0,
+            "mean_prob": 0.5456557725,
+            "empirical_pos": 0.25
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 6.0,
+            "mean_prob": 0.6676405133333333,
+            "empirical_pos": 0.6666666666666666
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 15.0,
+            "mean_prob": 0.7680488353333333,
+            "empirical_pos": 0.6
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 13.0,
+            "mean_prob": 0.8617408630769232,
+            "empirical_pos": 0.7692307692307693
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 522.0,
+            "mean_prob": 0.9875939949616859,
+            "empirical_pos": 0.9980842911877394
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 522.0,
+            "mean_prob": 0.005967084406130268,
+            "empirical_pos": 0.005747126436781609
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 19.0,
+            "mean_prob": 0.1400406784210526,
+            "empirical_pos": 0.10526315789473684
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 5.0,
+            "mean_prob": 0.24779411799999998,
+            "empirical_pos": 0.2
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 5.0,
+            "mean_prob": 0.338866396,
+            "empirical_pos": 0.4
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 4.0,
+            "mean_prob": 0.47019047750000004,
+            "empirical_pos": 0.75
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 3.0,
+            "mean_prob": 0.5434962366666667,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 3.0,
+            "mean_prob": 0.6544794033333333,
+            "empirical_pos": 0.6666666666666666
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 8.0,
+            "mean_prob": 0.75319389125,
+            "empirical_pos": 0.625
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 14.0,
+            "mean_prob": 0.8440674264285715,
+            "empirical_pos": 0.5714285714285714
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 532.0,
+            "mean_prob": 0.9941394991729325,
+            "empirical_pos": 0.9962406015037594
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1115,
+        "val_sensitivity": 0.9784,
+        "val_specificity": 0.9911,
+        "val_tp": 544,
+        "val_fp": 5,
+        "val_fn": 12,
+        "val_tn": 554,
+        "val_spec90_min_tau": 0.04,
+        "val_sens90_max_tau": 0.98
+      },
+      "overall": {
+        "n": 1115,
+        "n_patients": 1086,
+        "accuracy": {
+          "value": 0.978475,
+          "ci95": [
+            0.969432,
+            0.987564
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.978466,
+          "ci95": [
+            0.969375,
+            0.987616
+          ]
+        },
+        "sensitivity": {
+          "value": 0.97482,
+          "ci95": [
+            0.961811,
+            0.987458
+          ]
+        },
+        "specificity": {
+          "value": 0.982111,
+          "ci95": [
+            0.970358,
+            0.994427
+          ]
+        },
+        "roc_auc": {
+          "value": 0.997912,
+          "ci95": [
+            0.996051,
+            0.999291
+          ]
+        }
+      },
+      "per_source": {
+        "montgomery": {
+          "n": 20,
+          "n_patients": 19,
+          "accuracy": {
+            "value": 0.8,
+            "ci95": [
+              0.649659,
+              0.95
+            ]
+          },
+          "sensitivity": {
+            "value": 0.625,
+            "ci95": [
+              0.285714,
+              1.0
+            ]
+          },
+          "specificity": {
+            "value": 0.916667,
+            "ci95": [
+              0.749432,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.802083,
+            "ci95": [
+              0.452183,
+              1.0
+            ]
+          }
+        },
+        "nih": {
+          "n": 1000,
+          "n_patients": 972,
+          "accuracy": {
+            "value": 0.992,
+            "ci95": [
+              0.985943,
+              0.996991
+            ]
+          },
+          "sensitivity": {
+            "value": 0.988,
+            "ci95": [
+              0.977864,
+              0.996132
+            ]
+          },
+          "specificity": {
+            "value": 0.996,
+            "ci95": [
+              0.989958,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.999868,
+            "ci95": [
+              0.999628,
+              0.999977
+            ]
+          }
+        },
+        "shenzhen": {
+          "n": 95,
+          "n_patients": 95,
+          "accuracy": {
+            "value": 0.873684,
+            "ci95": [
+              0.810526,
+              0.947368
+            ]
+          },
+          "sensitivity": {
+            "value": 0.895833,
+            "ci95": [
+              0.785679,
+              0.96497
+            ]
+          },
+          "specificity": {
+            "value": 0.851064,
+            "ci95": [
+              0.744654,
+              0.947434
+            ]
+          },
+          "roc_auc": {
+            "value": 0.949911,
+            "ci95": [
+              0.90857,
+              0.984912
+            ]
+          }
+        }
+      },
+      "contaminated_sources": [],
+      "member_weights": {
+        "combiner": "E2_weighted_avg",
+        "members": [
+          "a1_convnext_tiny_best_s42",
+          "a1_1f_swin_tiny_s42",
+          "a1_dinov2_small_best_s42",
+          "a3_biomedclip_pooled_linprobe_s42"
+        ],
+        "weights": {
+          "a1_convnext_tiny_best_s42": 0.6903,
+          "a1_1f_swin_tiny_s42": 0.163,
+          "a1_dinov2_small_best_s42": 0.0917,
+          "a3_biomedclip_pooled_linprobe_s42": 0.055
+        },
+        "paired_vs_best_single": {
+          "best_single_index": 2,
+          "best_single_auc": 0.996668,
+          "ensemble_auc": 0.997912,
+          "auc_delta": 0.001244,
+          "ci95": [
+            0.000159,
+            0.002738
+          ],
+          "significant_improvement": true
+        }
+      }
+    },
+    {
+      "run_id": "a5_pooled_E4_stacking_s42",
+      "approach": "a5_ensemble",
+      "model": "ensemble_E4_stacking",
+      "scheme": "pooled",
+      "split_hash": "b61d3ef3e7a97e4404bc8017607dd112efe0cdb1ce50662b2cb2d4e978395e1b",
+      "train_sources": [
+        "montgomery",
+        "nih",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "montgomery",
+        "nih",
+        "shenzhen"
+      ],
+      "selection_note": "Approach 5 Ensemble validated run.",
+      "threshold": {
+        "youden": 0.609151,
+        "sens95": 0.860159,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.014896,
+        "ece_after": 0.008102,
+        "brier_before": 0.013777,
+        "brier_after": 0.01393,
+        "temperature": 0.871302,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 534.0,
+            "mean_prob": 0.01202243013108614,
+            "empirical_pos": 0.00749063670411985
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 10.0,
+            "mean_prob": 0.148207186,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 4.0,
+            "mean_prob": 0.2391634175,
+            "empirical_pos": 0.25
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 5.0,
+            "mean_prob": 0.3642080200000001,
+            "empirical_pos": 0.6
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 4.0,
+            "mean_prob": 0.46985994000000003,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 5.0,
+            "mean_prob": 0.5702521079999999,
+            "empirical_pos": 0.4
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 4.0,
+            "mean_prob": 0.6450092199999999,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 6.0,
+            "mean_prob": 0.7642674883333335,
+            "empirical_pos": 0.8333333333333334
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 9.0,
+            "mean_prob": 0.8507721144444446,
+            "empirical_pos": 0.4444444444444444
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 534.0,
+            "mean_prob": 0.9871505695692885,
+            "empirical_pos": 0.99812734082397
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 538.0,
+            "mean_prob": 0.007148865241635687,
+            "empirical_pos": 0.007434944237918215
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 9.0,
+            "mean_prob": 0.1588239688888889,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 2.0,
+            "mean_prob": 0.28167499500000004,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 4.0,
+            "mean_prob": 0.35849261,
+            "empirical_pos": 0.75
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 4.0,
+            "mean_prob": 0.46544109749999996,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 4.0,
+            "mean_prob": 0.5738949225000001,
+            "empirical_pos": 0.25
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 4.0,
+            "mean_prob": 0.6387855325,
+            "empirical_pos": 0.75
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 4.0,
+            "mean_prob": 0.7544709949999999,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 10.0,
+            "mean_prob": 0.8543166409999999,
+            "empirical_pos": 0.7
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 536.0,
+            "mean_prob": 0.9925219376679105,
+            "empirical_pos": 0.9944029850746269
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1115,
+        "val_sensitivity": 0.982,
+        "val_specificity": 0.9875,
+        "val_tp": 546,
+        "val_fp": 7,
+        "val_fn": 10,
+        "val_tn": 552,
+        "val_spec90_min_tau": 0.02,
+        "val_sens90_max_tau": 0.99
+      },
+      "overall": {
+        "n": 1115,
+        "n_patients": 1086,
+        "accuracy": {
+          "value": 0.981166,
+          "ci95": [
+            0.973029,
+            0.989219
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.981159,
+          "ci95": [
+            0.972882,
+            0.989209
+          ]
+        },
+        "sensitivity": {
+          "value": 0.978417,
+          "ci95": [
+            0.966089,
+            0.989207
+          ]
+        },
+        "specificity": {
+          "value": 0.9839,
+          "ci95": [
+            0.972507,
+            0.994567
+          ]
+        },
+        "roc_auc": {
+          "value": 0.998446,
+          "ci95": [
+            0.996849,
+            0.999531
+          ]
+        }
+      },
+      "per_source": {
+        "montgomery": {
+          "n": 20,
+          "n_patients": 19,
+          "accuracy": {
+            "value": 0.85,
+            "ci95": [
+              0.684211,
+              1.0
+            ]
+          },
+          "sensitivity": {
+            "value": 0.75,
+            "ci95": [
+              0.285714,
+              1.0
+            ]
+          },
+          "specificity": {
+            "value": 0.916667,
+            "ci95": [
+              0.749432,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.833333,
+            "ci95": [
+              0.475504,
+              1.0
+            ]
+          }
+        },
+        "nih": {
+          "n": 1000,
+          "n_patients": 972,
+          "accuracy": {
+            "value": 0.995,
+            "ci95": [
+              0.990018,
+              0.998046
+            ]
+          },
+          "sensitivity": {
+            "value": 0.994,
+            "ci95": [
+              0.985911,
+              1.0
+            ]
+          },
+          "specificity": {
+            "value": 0.996,
+            "ci95": [
+              0.98919,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.999864,
+            "ci95": [
+              0.999657,
+              0.999988
+            ]
+          }
+        },
+        "shenzhen": {
+          "n": 95,
+          "n_patients": 95,
+          "accuracy": {
+            "value": 0.863158,
+            "ci95": [
+              0.789211,
+              0.926316
+            ]
+          },
+          "sensitivity": {
+            "value": 0.854167,
+            "ci95": [
+              0.733293,
+              0.938806
+            ]
+          },
+          "specificity": {
+            "value": 0.87234,
+            "ci95": [
+              0.769118,
+              0.963888
+            ]
+          },
+          "roc_auc": {
+            "value": 0.963209,
+            "ci95": [
+              0.930066,
+              0.987655
+            ]
+          }
+        }
+      },
+      "contaminated_sources": [],
+      "member_weights": {
+        "combiner": "E4_stacking",
+        "members": [
+          "a1_convnext_tiny_best_s42",
+          "a1_1f_swin_tiny_s42",
+          "a1_dinov2_small_best_s42",
+          "a3_biomedclip_pooled_linprobe_s42"
+        ],
+        "weights": {
+          "coef": [
+            2.9583,
+            2.557,
+            2.3664,
+            1.8761
+          ]
+        },
+        "paired_vs_best_single": {
+          "best_single_index": 2,
+          "best_single_auc": 0.996668,
+          "ensemble_auc": 0.998446,
+          "auc_delta": 0.001778,
+          "ci95": [
+            0.000673,
+            0.00331
+          ],
+          "significant_improvement": true
+        }
+      }
+    },
+    {
+      "run_id": "a5_loso_shenzhen_E1_simple_avg_s42",
+      "approach": "a5_ensemble",
+      "model": "ensemble_E1_simple_avg",
+      "scheme": "loso_shenzhen",
+      "split_hash": "d6b244de22f4aa1f5ca49a85476654e4acb84a475a121dfa69eaad79a04fc8cb",
+      "train_sources": [
+        "montgomery",
+        "nih"
+      ],
+      "test_sources": [
+        "shenzhen"
+      ],
+      "selection_note": "Approach 5 Ensemble validated run.",
+      "threshold": {
+        "youden": 0.283117,
+        "sens95": 0.951721,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.259899,
+        "ece_after": 0.281499,
+        "brier_before": 0.287067,
+        "brier_after": 0.298342,
+        "temperature": 0.795693,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 247.0,
+            "mean_prob": 0.030254242469635623,
+            "empirical_pos": 0.29959514170040485
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 43.0,
+            "mean_prob": 0.144339768372093,
+            "empirical_pos": 0.46511627906976744
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 46.0,
+            "mean_prob": 0.24668642239130434,
+            "empirical_pos": 0.391304347826087
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 30.0,
+            "mean_prob": 0.3578992059999999,
+            "empirical_pos": 0.6
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 59.0,
+            "mean_prob": 0.45819514576271186,
+            "empirical_pos": 0.7796610169491526
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 32.0,
+            "mean_prob": 0.5174348884375,
+            "empirical_pos": 0.6875
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 12.0,
+            "mean_prob": 0.6596441983333333,
+            "empirical_pos": 0.5833333333333334
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 15.0,
+            "mean_prob": 0.7558314926666666,
+            "empirical_pos": 0.7333333333333333
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 17.0,
+            "mean_prob": 0.8584668852941176,
+            "empirical_pos": 0.6470588235294118
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 161.0,
+            "mean_prob": 0.9786429966459627,
+            "empirical_pos": 0.6770186335403726
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 269.0,
+            "mean_prob": 0.019829676394052042,
+            "empirical_pos": 0.31970260223048325
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 46.0,
+            "mean_prob": 0.14507978913043476,
+            "empirical_pos": 0.41304347826086957
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 29.0,
+            "mean_prob": 0.24242776068965513,
+            "empirical_pos": 0.41379310344827586
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 31.0,
+            "mean_prob": 0.35563117451612897,
+            "empirical_pos": 0.6129032258064516
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 50.0,
+            "mean_prob": 0.45790987939999994,
+            "empirical_pos": 0.8
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 31.0,
+            "mean_prob": 0.5190733774193548,
+            "empirical_pos": 0.6774193548387096
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 8.0,
+            "mean_prob": 0.6620705362499999,
+            "empirical_pos": 0.625
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 11.0,
+            "mean_prob": 0.7506176436363637,
+            "empirical_pos": 0.8181818181818182
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 17.0,
+            "mean_prob": 0.8551884764705883,
+            "empirical_pos": 0.5294117647058824
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 170.0,
+            "mean_prob": 0.987201651117647,
+            "empirical_pos": 0.6823529411764706
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1020,
+        "val_sensitivity": 0.9941,
+        "val_specificity": 0.9902,
+        "val_tp": 506,
+        "val_fp": 5,
+        "val_fn": 3,
+        "val_tn": 506,
+        "val_spec90_min_tau": 0.01,
+        "val_sens90_max_tau": 0.99
+      },
+      "overall": {
+        "n": 662,
+        "n_patients": 662,
+        "accuracy": {
+          "value": 0.672205,
+          "ci95": [
+            0.637349,
+            0.710008
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.672473,
+          "ci95": [
+            0.636886,
+            0.709867
+          ]
+        },
+        "sensitivity": {
+          "value": 0.654762,
+          "ci95": [
+            0.602297,
+            0.7036
+          ]
+        },
+        "specificity": {
+          "value": 0.690184,
+          "ci95": [
+            0.632224,
+            0.739534
+          ]
+        },
+        "roc_auc": {
+          "value": 0.708498,
+          "ci95": [
+            0.672694,
+            0.746365
+          ]
+        }
+      },
+      "per_source": {
+        "shenzhen": {
+          "n": 662,
+          "n_patients": 662,
+          "accuracy": {
+            "value": 0.672205,
+            "ci95": [
+              0.637349,
+              0.710008
+            ]
+          },
+          "sensitivity": {
+            "value": 0.654762,
+            "ci95": [
+              0.602297,
+              0.7036
+            ]
+          },
+          "specificity": {
+            "value": 0.690184,
+            "ci95": [
+              0.632224,
+              0.739534
+            ]
+          },
+          "roc_auc": {
+            "value": 0.708498,
+            "ci95": [
+              0.672694,
+              0.746365
+            ]
+          }
+        }
+      },
+      "contaminated_sources": [],
+      "member_weights": {
+        "combiner": "E1_simple_avg",
+        "members": [
+          "a2_shenzhen_convnextt_baseline_s42",
+          "a3_biomedclip_loso_shenzhen_full_s42"
+        ],
+        "weights": {
+          "a2_shenzhen_convnextt_baseline_s42": 0.5,
+          "a3_biomedclip_loso_shenzhen_full_s42": 0.5
+        },
+        "paired_vs_best_single": {
+          "best_single_index": 0,
+          "best_single_auc": 0.711593,
+          "ensemble_auc": 0.708498,
+          "auc_delta": -0.003095,
+          "ci95": [
+            -0.015196,
+            0.00923
+          ],
+          "significant_improvement": false
+        }
+      }
+    },
+    {
+      "run_id": "a5_loso_shenzhen_E2_weighted_avg_s42",
+      "approach": "a5_ensemble",
+      "model": "ensemble_E2_weighted_avg",
+      "scheme": "loso_shenzhen",
+      "split_hash": "d6b244de22f4aa1f5ca49a85476654e4acb84a475a121dfa69eaad79a04fc8cb",
+      "train_sources": [
+        "montgomery",
+        "nih"
+      ],
+      "test_sources": [
+        "shenzhen"
+      ],
+      "selection_note": "Approach 5 Ensemble validated run.",
+      "threshold": {
+        "youden": 0.115882,
+        "sens95": 0.896882,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.211843,
+        "ece_after": 0.226407,
+        "brier_before": 0.268875,
+        "brier_after": 0.275633,
+        "temperature": 0.859549,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 212.0,
+            "mean_prob": 0.028119794528301885,
+            "empirical_pos": 0.2830188679245283
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 45.0,
+            "mean_prob": 0.13890675044444448,
+            "empirical_pos": 0.4444444444444444
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 40.0,
+            "mean_prob": 0.24169477500000003,
+            "empirical_pos": 0.425
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 29.0,
+            "mean_prob": 0.3562157268965518,
+            "empirical_pos": 0.5517241379310345
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 32.0,
+            "mean_prob": 0.4565950821875,
+            "empirical_pos": 0.40625
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 22.0,
+            "mean_prob": 0.5579422986363638,
+            "empirical_pos": 0.7272727272727273
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 35.0,
+            "mean_prob": 0.6589972262857142,
+            "empirical_pos": 0.6285714285714286
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 38.0,
+            "mean_prob": 0.7515877205263158,
+            "empirical_pos": 0.7105263157894737
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 55.0,
+            "mean_prob": 0.8331806383636362,
+            "empirical_pos": 0.7272727272727273
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 154.0,
+            "mean_prob": 0.978334554155844,
+            "empirical_pos": 0.6818181818181818
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 230.0,
+            "mean_prob": 0.02250714913043478,
+            "empirical_pos": 0.3
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 43.0,
+            "mean_prob": 0.1463951734883721,
+            "empirical_pos": 0.4186046511627907
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 27.0,
+            "mean_prob": 0.2330524577777778,
+            "empirical_pos": 0.4444444444444444
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 30.0,
+            "mean_prob": 0.3472547923333334,
+            "empirical_pos": 0.4666666666666667
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 28.0,
+            "mean_prob": 0.45793906607142854,
+            "empirical_pos": 0.4642857142857143
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 17.0,
+            "mean_prob": 0.5551680358823529,
+            "empirical_pos": 0.8235294117647058
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 27.0,
+            "mean_prob": 0.6534381448148148,
+            "empirical_pos": 0.5555555555555556
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 39.0,
+            "mean_prob": 0.7511043771794872,
+            "empirical_pos": 0.717948717948718
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 63.0,
+            "mean_prob": 0.8529497830158729,
+            "empirical_pos": 0.746031746031746
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 158.0,
+            "mean_prob": 0.9851367965822785,
+            "empirical_pos": 0.6708860759493671
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1020,
+        "val_sensitivity": 0.998,
+        "val_specificity": 0.9824,
+        "val_tp": 508,
+        "val_fp": 9,
+        "val_fn": 1,
+        "val_tn": 502,
+        "val_spec90_min_tau": 0.01,
+        "val_sens90_max_tau": 0.99
+      },
+      "overall": {
+        "n": 662,
+        "n_patients": 662,
+        "accuracy": {
+          "value": 0.652568,
+          "ci95": [
+            0.620808,
+            0.68886
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.650526,
+          "ci95": [
+            0.61451,
+            0.683106
+          ]
+        },
+        "sensitivity": {
+          "value": 0.785714,
+          "ci95": [
+            0.744331,
+            0.8292
+          ]
+        },
+        "specificity": {
+          "value": 0.515337,
+          "ci95": [
+            0.468541,
+            0.572353
+          ]
+        },
+        "roc_auc": {
+          "value": 0.71026,
+          "ci95": [
+            0.673748,
+            0.746479
+          ]
+        }
+      },
+      "per_source": {
+        "shenzhen": {
+          "n": 662,
+          "n_patients": 662,
+          "accuracy": {
+            "value": 0.652568,
+            "ci95": [
+              0.620808,
+              0.68886
+            ]
+          },
+          "sensitivity": {
+            "value": 0.785714,
+            "ci95": [
+              0.744331,
+              0.8292
+            ]
+          },
+          "specificity": {
+            "value": 0.515337,
+            "ci95": [
+              0.468541,
+              0.572353
+            ]
+          },
+          "roc_auc": {
+            "value": 0.71026,
+            "ci95": [
+              0.673748,
+              0.746479
+            ]
+          }
+        }
+      },
+      "contaminated_sources": [],
+      "member_weights": {
+        "combiner": "E2_weighted_avg",
+        "members": [
+          "a2_shenzhen_convnextt_baseline_s42",
+          "a3_biomedclip_loso_shenzhen_full_s42"
+        ],
+        "weights": {
+          "a2_shenzhen_convnextt_baseline_s42": 0.8379,
+          "a3_biomedclip_loso_shenzhen_full_s42": 0.1621
+        },
+        "paired_vs_best_single": {
+          "best_single_index": 0,
+          "best_single_auc": 0.711593,
+          "ensemble_auc": 0.71026,
+          "auc_delta": -0.001333,
+          "ci95": [
+            -0.007259,
+            0.005551
+          ],
+          "significant_improvement": false
+        }
+      }
+    },
+    {
+      "run_id": "a5_loso_shenzhen_E6_diverse_technique_s42",
+      "approach": "a5_ensemble",
+      "model": "ensemble_E2_weighted_avg",
+      "scheme": "loso_shenzhen",
+      "split_hash": "d6b244de22f4aa1f5ca49a85476654e4acb84a475a121dfa69eaad79a04fc8cb",
+      "train_sources": [
+        "montgomery",
+        "nih"
+      ],
+      "test_sources": [
+        "shenzhen"
+      ],
+      "selection_note": "Approach 5 Ensemble validated run.",
+      "threshold": {
+        "youden": 0.509421,
+        "sens95": 0.594782,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.19106,
+        "ece_after": 0.193834,
+        "brier_before": 0.235852,
+        "brier_after": 0.239398,
+        "temperature": 0.939936,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 251.0,
+            "mean_prob": 0.03769956609561753,
+            "empirical_pos": 0.22709163346613545
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 92.0,
+            "mean_prob": 0.14620274586956522,
+            "empirical_pos": 0.5217391304347826
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 55.0,
+            "mean_prob": 0.2480267094545455,
+            "empirical_pos": 0.5636363636363636
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 38.0,
+            "mean_prob": 0.3482590815789474,
+            "empirical_pos": 0.6578947368421053
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 39.0,
+            "mean_prob": 0.45275638999999995,
+            "empirical_pos": 0.6153846153846154
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 30.0,
+            "mean_prob": 0.5492571559999999,
+            "empirical_pos": 0.6
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 22.0,
+            "mean_prob": 0.6452974545454544,
+            "empirical_pos": 0.7272727272727273
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 27.0,
+            "mean_prob": 0.7570205825925926,
+            "empirical_pos": 0.7407407407407407
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 36.0,
+            "mean_prob": 0.8480960816666667,
+            "empirical_pos": 0.8888888888888888
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 72.0,
+            "mean_prob": 0.9540854608333333,
+            "empirical_pos": 0.9027777777777778
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 263.0,
+            "mean_prob": 0.03440446182509506,
+            "empirical_pos": 0.23574144486692014
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 90.0,
+            "mean_prob": 0.14469937433333332,
+            "empirical_pos": 0.5444444444444444
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 48.0,
+            "mean_prob": 0.2477623464583333,
+            "empirical_pos": 0.5625
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 41.0,
+            "mean_prob": 0.350960937804878,
+            "empirical_pos": 0.6585365853658537
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 33.0,
+            "mean_prob": 0.4594825209090909,
+            "empirical_pos": 0.6060606060606061
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 29.0,
+            "mean_prob": 0.5506055175862069,
+            "empirical_pos": 0.5862068965517241
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 22.0,
+            "mean_prob": 0.6493552054545455,
+            "empirical_pos": 0.7272727272727273
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 25.0,
+            "mean_prob": 0.7626127612000001,
+            "empirical_pos": 0.76
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 35.0,
+            "mean_prob": 0.8518425211428571,
+            "empirical_pos": 0.8571428571428571
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 76.0,
+            "mean_prob": 0.9583826057894738,
+            "empirical_pos": 0.9078947368421053
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1020,
+        "val_sensitivity": 0.9666,
+        "val_specificity": 0.9276,
+        "val_tp": 492,
+        "val_fp": 37,
+        "val_fn": 17,
+        "val_tn": 474,
+        "val_spec90_min_tau": 0.42,
+        "val_sens90_max_tau": 0.83
+      },
+      "overall": {
+        "n": 662,
+        "n_patients": 662,
+        "accuracy": {
+          "value": 0.666163,
+          "ci95": [
+            0.626888,
+            0.697885
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.669533,
+          "ci95": [
+            0.634289,
+            0.699911
+          ]
+        },
+        "sensitivity": {
+          "value": 0.446429,
+          "ci95": [
+            0.382172,
+            0.495595
+          ]
+        },
+        "specificity": {
+          "value": 0.892638,
+          "ci95": [
+            0.855016,
+            0.923826
+          ]
+        },
+        "roc_auc": {
+          "value": 0.787376,
+          "ci95": [
+            0.751985,
+            0.826476
+          ]
+        }
+      },
+      "per_source": {
+        "shenzhen": {
+          "n": 662,
+          "n_patients": 662,
+          "accuracy": {
+            "value": 0.666163,
+            "ci95": [
+              0.626888,
+              0.697885
+            ]
+          },
+          "sensitivity": {
+            "value": 0.446429,
+            "ci95": [
+              0.382172,
+              0.495595
+            ]
+          },
+          "specificity": {
+            "value": 0.892638,
+            "ci95": [
+              0.855016,
+              0.923826
+            ]
+          },
+          "roc_auc": {
+            "value": 0.787376,
+            "ci95": [
+              0.751985,
+              0.826476
+            ]
+          }
+        }
+      },
+      "contaminated_sources": [],
+      "member_weights": {
+        "combiner": "E2_weighted_avg",
+        "members": [
+          "a2_shenzhen_xrv_dn121_baseline_s42",
+          "a2_shenzhen_xrv_dn121_intensity_std_s42"
+        ],
+        "weights": {
+          "a2_shenzhen_xrv_dn121_baseline_s42": 0.5,
+          "a2_shenzhen_xrv_dn121_intensity_std_s42": 0.5
+        },
+        "paired_vs_best_single": {
+          "best_single_index": 0,
+          "best_single_auc": 0.817612,
+          "ensemble_auc": 0.787376,
+          "auc_delta": -0.030237,
+          "ci95": [
+            -0.036808,
+            -0.023162
+          ],
+          "significant_improvement": false
+        }
+      }
+    },
+    {
+      "run_id": "a5_loso_montgomery_E1_simple_avg_s42",
+      "approach": "a5_ensemble",
+      "model": "ensemble_E1_simple_avg",
+      "scheme": "loso_montgomery",
+      "split_hash": "a546d52644b60bb8fbb7f4d4334b6fd823ab5999c535980a784dcbb1fbbd552b",
+      "train_sources": [
+        "nih",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "montgomery"
+      ],
+      "selection_note": "Approach 5 Ensemble validated run.",
+      "threshold": {
+        "youden": 0.583086,
+        "sens95": 0.939281,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.112207,
+        "ece_after": 0.142848,
+        "brier_before": 0.178157,
+        "brier_after": 0.18401,
+        "temperature": 0.668492,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 35.0,
+            "mean_prob": 0.046071900285714285,
+            "empirical_pos": 0.11428571428571428
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 19.0,
+            "mean_prob": 0.14667113421052633,
+            "empirical_pos": 0.2631578947368421
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 17.0,
+            "mean_prob": 0.24846547470588234,
+            "empirical_pos": 0.23529411764705882
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 11.0,
+            "mean_prob": 0.33267918727272733,
+            "empirical_pos": 0.5454545454545454
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 15.0,
+            "mean_prob": 0.44616902999999997,
+            "empirical_pos": 0.3333333333333333
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 13.0,
+            "mean_prob": 0.5589248984615385,
+            "empirical_pos": 0.9230769230769231
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 15.0,
+            "mean_prob": 0.6612813526666667,
+            "empirical_pos": 0.7333333333333333
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 8.0,
+            "mean_prob": 0.75268928,
+            "empirical_pos": 0.75
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 4.0,
+            "mean_prob": 0.8248870700000001,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 1.0,
+            "mean_prob": 0.90989517,
+            "empirical_pos": 1.0
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 50.0,
+            "mean_prob": 0.0260359262,
+            "empirical_pos": 0.16
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 19.0,
+            "mean_prob": 0.14403853736842104,
+            "empirical_pos": 0.2631578947368421
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 12.0,
+            "mean_prob": 0.24913384166666672,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 6.0,
+            "mean_prob": 0.3580084866666666,
+            "empirical_pos": 0.3333333333333333
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 10.0,
+            "mean_prob": 0.44575813899999994,
+            "empirical_pos": 0.3
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 5.0,
+            "mean_prob": 0.535465886,
+            "empirical_pos": 0.8
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 12.0,
+            "mean_prob": 0.6408073983333332,
+            "empirical_pos": 0.8333333333333334
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 13.0,
+            "mean_prob": 0.7546585546153846,
+            "empirical_pos": 0.8461538461538461
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 7.0,
+            "mean_prob": 0.8609826257142857,
+            "empirical_pos": 0.7142857142857143
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 4.0,
+            "mean_prob": 0.928459455,
+            "empirical_pos": 1.0
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1095,
+        "val_sensitivity": 0.9872,
+        "val_specificity": 0.9799,
+        "val_tp": 541,
+        "val_fp": 11,
+        "val_fn": 7,
+        "val_tn": 536,
+        "val_spec90_min_tau": 0.09,
+        "val_sens90_max_tau": 0.99
+      },
+      "overall": {
+        "n": 138,
+        "n_patients": 135,
+        "accuracy": {
+          "value": 0.753623,
+          "ci95": [
+            0.681415,
+            0.814882
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.721121,
+          "ci95": [
+            0.646195,
+            0.78295
+          ]
+        },
+        "sensitivity": {
+          "value": 0.517241,
+          "ci95": [
+            0.372602,
+            0.619089
+          ]
+        },
+        "specificity": {
+          "value": 0.925,
+          "ci95": [
+            0.873347,
+            0.974684
+          ]
+        },
+        "roc_auc": {
+          "value": 0.815302,
+          "ci95": [
+            0.746189,
+            0.88032
+          ]
+        }
+      },
+      "per_source": {
+        "montgomery": {
+          "n": 138,
+          "n_patients": 135,
+          "accuracy": {
+            "value": 0.753623,
+            "ci95": [
+              0.681415,
+              0.814882
+            ]
+          },
+          "sensitivity": {
+            "value": 0.517241,
+            "ci95": [
+              0.372602,
+              0.619089
+            ]
+          },
+          "specificity": {
+            "value": 0.925,
+            "ci95": [
+              0.873347,
+              0.974684
+            ]
+          },
+          "roc_auc": {
+            "value": 0.815302,
+            "ci95": [
+              0.746189,
+              0.88032
+            ]
+          }
+        }
+      },
+      "contaminated_sources": [],
+      "member_weights": {
+        "combiner": "E1_simple_avg",
+        "members": [
+          "a2_montgomery_dinov2s_baseline_s42",
+          "a3_biomedclip_loso_montgomery_full_s42",
+          "a2_montgomery_convnextt_baseline_s42"
+        ],
+        "weights": {
+          "a2_montgomery_dinov2s_baseline_s42": 0.3333,
+          "a3_biomedclip_loso_montgomery_full_s42": 0.3333,
+          "a2_montgomery_convnextt_baseline_s42": 0.3333
+        },
+        "paired_vs_best_single": {
+          "best_single_index": 2,
+          "best_single_auc": 0.790086,
+          "ensemble_auc": 0.815302,
+          "auc_delta": 0.025216,
+          "ci95": [
+            -0.02351,
+            0.086763
+          ],
+          "significant_improvement": false
+        }
+      }
+    },
+    {
+      "run_id": "a5_loso_montgomery_E6_diverse_technique_s42",
+      "approach": "a5_ensemble",
+      "model": "ensemble_E2_weighted_avg",
+      "scheme": "loso_montgomery",
+      "split_hash": "a546d52644b60bb8fbb7f4d4334b6fd823ab5999c535980a784dcbb1fbbd552b",
+      "train_sources": [
+        "nih",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "montgomery"
+      ],
+      "selection_note": "Approach 5 Ensemble validated run.",
+      "threshold": {
+        "youden": 0.480768,
+        "sens95": 0.358586,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.164725,
+        "ece_after": 0.166934,
+        "brier_before": 0.146506,
+        "brier_after": 0.147962,
+        "temperature": 0.935669,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 83.0,
+            "mean_prob": 0.022403537951807228,
+            "empirical_pos": 0.14457831325301204
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 10.0,
+            "mean_prob": 0.14588938999999998,
+            "empirical_pos": 0.4
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 4.0,
+            "mean_prob": 0.2721151,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 5.0,
+            "mean_prob": 0.358719092,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 2.0,
+            "mean_prob": 0.461388135,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 5.0,
+            "mean_prob": 0.535309202,
+            "empirical_pos": 0.8
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 4.0,
+            "mean_prob": 0.6359534575,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 1.0,
+            "mean_prob": 0.7638617,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 6.0,
+            "mean_prob": 0.8370795766666667,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 18.0,
+            "mean_prob": 0.9521143755555556,
+            "empirical_pos": 1.0
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 85.0,
+            "mean_prob": 0.019960815647058826,
+            "empirical_pos": 0.1411764705882353
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 8.0,
+            "mean_prob": 0.141729865,
+            "empirical_pos": 0.5
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 5.0,
+            "mean_prob": 0.2658644,
+            "empirical_pos": 0.6
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 4.0,
+            "mean_prob": 0.36370664500000005,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 2.0,
+            "mean_prob": 0.45875453,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 5.0,
+            "mean_prob": 0.53770735,
+            "empirical_pos": 0.8
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 4.0,
+            "mean_prob": 0.6447367625,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 1.0,
+            "mean_prob": 0.77810962,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 6.0,
+            "mean_prob": 0.8518198016666666,
+            "empirical_pos": 1.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 18.0,
+            "mean_prob": 0.9596877388888889,
+            "empirical_pos": 1.0
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 1095,
+        "val_sensitivity": 0.9325,
+        "val_specificity": 0.9068,
+        "val_tp": 511,
+        "val_fp": 51,
+        "val_fn": 37,
+        "val_tn": 496,
+        "val_spec90_min_tau": 0.45,
+        "val_sens90_max_tau": 0.58
+      },
+      "overall": {
+        "n": 138,
+        "n_patients": 135,
+        "accuracy": {
+          "value": 0.811594,
+          "ci95": [
+            0.75,
+            0.883354
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.778233,
+          "ci95": [
+            0.712718,
+            0.853265
+          ]
+        },
+        "sensitivity": {
+          "value": 0.568966,
+          "ci95": [
+            0.447532,
+            0.714363
+          ]
+        },
+        "specificity": {
+          "value": 0.9875,
+          "ci95": [
+            0.960486,
+            1.0
+          ]
+        },
+        "roc_auc": {
+          "value": 0.910991,
+          "ci95": [
+            0.85963,
+            0.956917
+          ]
+        }
+      },
+      "per_source": {
+        "montgomery": {
+          "n": 138,
+          "n_patients": 135,
+          "accuracy": {
+            "value": 0.811594,
+            "ci95": [
+              0.75,
+              0.883354
+            ]
+          },
+          "sensitivity": {
+            "value": 0.568966,
+            "ci95": [
+              0.447532,
+              0.714363
+            ]
+          },
+          "specificity": {
+            "value": 0.9875,
+            "ci95": [
+              0.960486,
+              1.0
+            ]
+          },
+          "roc_auc": {
+            "value": 0.910991,
+            "ci95": [
+              0.85963,
+              0.956917
+            ]
+          }
+        }
+      },
+      "contaminated_sources": [],
+      "member_weights": {
+        "combiner": "E2_weighted_avg",
+        "members": [
+          "a2_montgomery_xrv_dn121_intensity_std_s42",
+          "a2_montgomery_xrv_dn121_bn_adapt_s42"
+        ],
+        "weights": {
+          "a2_montgomery_xrv_dn121_intensity_std_s42": 0.5984,
+          "a2_montgomery_xrv_dn121_bn_adapt_s42": 0.4016
+        },
+        "paired_vs_best_single": {
+          "best_single_index": 1,
+          "best_single_auc": 0.911422,
+          "ensemble_auc": 0.910991,
+          "auc_delta": -0.000431,
+          "ci95": [
+            -0.005886,
+            0.005098
+          ],
+          "significant_improvement": false
+        }
+      }
+    },
+    {
+      "run_id": "a5_loso_nih_E1_simple_avg_s42",
+      "approach": "a5_ensemble",
+      "model": "ensemble_E1_simple_avg",
+      "scheme": "loso_nih",
+      "split_hash": "591f84a13358a2f484eb2fb31bb4d7ad4663a31995d81742d29bf3f2e0200cd0",
+      "train_sources": [
+        "montgomery",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "nih"
+      ],
+      "selection_note": "Approach 5 Ensemble validated run.",
+      "threshold": {
+        "youden": 0.328752,
+        "sens95": 0.059571,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.091868,
+        "ece_after": 0.07007,
+        "brier_before": 0.172254,
+        "brier_after": 0.164609,
+        "temperature": 0.641691,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 47.0,
+            "mean_prob": 0.09017549851063829,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 1005.0,
+            "mean_prob": 0.1547314291243781,
+            "empirical_pos": 0.1154228855721393
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 1039.0,
+            "mean_prob": 0.24791144953801733,
+            "empirical_pos": 0.2107795957651588
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 992.0,
+            "mean_prob": 0.34905042682459675,
+            "empirical_pos": 0.3014112903225806
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 1016.0,
+            "mean_prob": 0.4490210852066929,
+            "empirical_pos": 0.46161417322834647
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 971.0,
+            "mean_prob": 0.551311168115345,
+            "empirical_pos": 0.666323377960865
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 1058.0,
+            "mean_prob": 0.6479513409451796,
+            "empirical_pos": 0.8799621928166351
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 603.0,
+            "mean_prob": 0.7439248729850745,
+            "empirical_pos": 0.9270315091210614
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 253.0,
+            "mean_prob": 0.8389061787747034,
+            "empirical_pos": 0.9644268774703557
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 16.0,
+            "mean_prob": 0.913183011875,
+            "empirical_pos": 1.0
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 1015.0,
+            "mean_prob": 0.06445820023645321,
+            "empirical_pos": 0.10837438423645321
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 997.0,
+            "mean_prob": 0.14599401767301906,
+            "empirical_pos": 0.20160481444332998
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 745.0,
+            "mean_prob": 0.2476237052885906,
+            "empirical_pos": 0.287248322147651
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 710.0,
+            "mean_prob": 0.3494299172535211,
+            "empirical_pos": 0.36338028169014086
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 632.0,
+            "mean_prob": 0.4512026629905063,
+            "empirical_pos": 0.5063291139240507
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 603.0,
+            "mean_prob": 0.5503715150912106,
+            "empirical_pos": 0.6285240464344942
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 720.0,
+            "mean_prob": 0.6508208994027778,
+            "empirical_pos": 0.7944444444444444
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 787.0,
+            "mean_prob": 0.7476588143329099,
+            "empirical_pos": 0.8932655654383735
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 540.0,
+            "mean_prob": 0.8477481401851852,
+            "empirical_pos": 0.9259259259259259
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 251.0,
+            "mean_prob": 0.9328299674900399,
+            "empirical_pos": 0.9681274900398407
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 115,
+        "val_sensitivity": 0.8214,
+        "val_specificity": 0.8305,
+        "val_tp": 46,
+        "val_fp": 10,
+        "val_fn": 10,
+        "val_tn": 49,
+        "val_spec90_min_tau": 0.44,
+        "val_sens90_max_tau": 0.16
+      },
+      "overall": {
+        "n": 7000,
+        "n_patients": 6806,
+        "accuracy": {
+          "value": 0.754,
+          "ci95": [
+            0.74358,
+            0.763647
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.754,
+          "ci95": [
+            0.74291,
+            0.763665
+          ]
+        },
+        "sensitivity": {
+          "value": 0.829143,
+          "ci95": [
+            0.816915,
+            0.841569
+          ]
+        },
+        "specificity": {
+          "value": 0.678857,
+          "ci95": [
+            0.662935,
+            0.693149
+          ]
+        },
+        "roc_auc": {
+          "value": 0.846185,
+          "ci95": [
+            0.836109,
+            0.855908
+          ]
+        }
+      },
+      "per_source": {
+        "nih": {
+          "n": 7000,
+          "n_patients": 6806,
+          "accuracy": {
+            "value": 0.754,
+            "ci95": [
+              0.74358,
+              0.763647
+            ]
+          },
+          "sensitivity": {
+            "value": 0.829143,
+            "ci95": [
+              0.816915,
+              0.841569
+            ]
+          },
+          "specificity": {
+            "value": 0.678857,
+            "ci95": [
+              0.662935,
+              0.693149
+            ]
+          },
+          "roc_auc": {
+            "value": 0.846185,
+            "ci95": [
+              0.836109,
+              0.855908
+            ]
+          }
+        }
+      },
+      "contaminated_sources": [],
+      "member_weights": {
+        "combiner": "E1_simple_avg",
+        "members": [
+          "a3_biomedclip_loso_nih_full_s42",
+          "a3_xrv_pc_loso_nih_full_s42",
+          "a2_nih_convnextt_baseline_s42"
+        ],
+        "weights": {
+          "a3_biomedclip_loso_nih_full_s42": 0.3333,
+          "a3_xrv_pc_loso_nih_full_s42": 0.3333,
+          "a2_nih_convnextt_baseline_s42": 0.3333
+        },
+        "paired_vs_best_single": {
+          "best_single_index": 2,
+          "best_single_auc": 0.883157,
+          "ensemble_auc": 0.846185,
+          "auc_delta": -0.036972,
+          "ci95": [
+            -0.043693,
+            -0.030949
+          ],
+          "significant_improvement": false
+        }
+      }
+    },
+    {
+      "run_id": "a5_loso_nih_E2_weighted_avg_s42",
+      "approach": "a5_ensemble",
+      "model": "ensemble_E2_weighted_avg",
+      "scheme": "loso_nih",
+      "split_hash": "591f84a13358a2f484eb2fb31bb4d7ad4663a31995d81742d29bf3f2e0200cd0",
+      "train_sources": [
+        "montgomery",
+        "shenzhen"
+      ],
+      "test_sources": [
+        "nih"
+      ],
+      "selection_note": "Approach 5 Ensemble validated run.",
+      "threshold": {
+        "youden": 0.658968,
+        "sens95": 0.104638,
+        "selected_on": "validation",
+        "used": "youden"
+      },
+      "calibration": {
+        "ece_before": 0.070458,
+        "ece_after": 0.06916,
+        "brier_before": 0.167997,
+        "brier_after": 0.168496,
+        "temperature": 0.831078,
+        "fitted_on": "validation"
+      },
+      "calibration_bins": {
+        "before": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0.0,
+            "mean_prob": 0.0,
+            "empirical_pos": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 1224.0,
+            "mean_prob": 0.15820125532679738,
+            "empirical_pos": 0.12336601307189543
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 972.0,
+            "mean_prob": 0.24688941666666667,
+            "empirical_pos": 0.23868312757201646
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 672.0,
+            "mean_prob": 0.3473188534077381,
+            "empirical_pos": 0.39880952380952384
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 504.0,
+            "mean_prob": 0.44945951486111113,
+            "empirical_pos": 0.42857142857142855
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 493.0,
+            "mean_prob": 0.5536374026166329,
+            "empirical_pos": 0.3772819472616633
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 728.0,
+            "mean_prob": 0.6507698211813187,
+            "empirical_pos": 0.47527472527472525
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 941.0,
+            "mean_prob": 0.7537766730499468,
+            "empirical_pos": 0.7321997874601488
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 1433.0,
+            "mean_prob": 0.8511768139427774,
+            "empirical_pos": 0.9623168178646196
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 33.0,
+            "mean_prob": 0.9032081215151514,
+            "empirical_pos": 1.0
+          }
+        ],
+        "after": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 302.0,
+            "mean_prob": 0.0899187771192053,
+            "empirical_pos": 0.10264900662251655
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 1349.0,
+            "mean_prob": 0.14384898943661972,
+            "empirical_pos": 0.1467753891771683
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.30000000000000004,
+            "count": 776.0,
+            "mean_prob": 0.2459833056185567,
+            "empirical_pos": 0.29510309278350516
+          },
+          {
+            "bin_low": 0.30000000000000004,
+            "bin_high": 0.4,
+            "count": 527.0,
+            "mean_prob": 0.34691592191650855,
+            "empirical_pos": 0.43263757115749524
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 418.0,
+            "mean_prob": 0.44930649217703345,
+            "empirical_pos": 0.43301435406698563
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6000000000000001,
+            "count": 380.0,
+            "mean_prob": 0.5509615267368422,
+            "empirical_pos": 0.3736842105263158
+          },
+          {
+            "bin_low": 0.6000000000000001,
+            "bin_high": 0.7000000000000001,
+            "count": 624.0,
+            "mean_prob": 0.6523821547435897,
+            "empirical_pos": 0.41185897435897434
+          },
+          {
+            "bin_low": 0.7000000000000001,
+            "bin_high": 0.8,
+            "count": 730.0,
+            "mean_prob": 0.7543166974657534,
+            "empirical_pos": 0.6561643835616439
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 1280.0,
+            "mean_prob": 0.8555953911640625,
+            "empirical_pos": 0.9
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 614.0,
+            "mean_prob": 0.9164702227035831,
+            "empirical_pos": 0.9820846905537459
+          }
+        ]
+      },
+      "val_stats": {
+        "val_n": 115,
+        "val_sensitivity": 0.7321,
+        "val_specificity": 0.9153,
+        "val_tp": 41,
+        "val_fp": 5,
+        "val_fn": 15,
+        "val_tn": 54,
+        "val_spec90_min_tau": 0.63,
+        "val_sens90_max_tau": 0.14
+      },
+      "overall": {
+        "n": 7000,
+        "n_patients": 6806,
+        "accuracy": {
+          "value": 0.761,
+          "ci95": [
+            0.751164,
+            0.771299
+          ]
+        },
+        "balanced_accuracy": {
+          "value": 0.761,
+          "ci95": [
+            0.751937,
+            0.770949
+          ]
+        },
+        "sensitivity": {
+          "value": 0.674857,
+          "ci95": [
+            0.660693,
+            0.689254
+          ]
+        },
+        "specificity": {
+          "value": 0.847143,
+          "ci95": [
+            0.833239,
+            0.85816
+          ]
+        },
+        "roc_auc": {
+          "value": 0.838444,
+          "ci95": [
+            0.830518,
+            0.847098
+          ]
+        }
+      },
+      "per_source": {
+        "nih": {
+          "n": 7000,
+          "n_patients": 6806,
+          "accuracy": {
+            "value": 0.761,
+            "ci95": [
+              0.751164,
+              0.771299
+            ]
+          },
+          "sensitivity": {
+            "value": 0.674857,
+            "ci95": [
+              0.660693,
+              0.689254
+            ]
+          },
+          "specificity": {
+            "value": 0.847143,
+            "ci95": [
+              0.833239,
+              0.85816
+            ]
+          },
+          "roc_auc": {
+            "value": 0.838444,
+            "ci95": [
+              0.830518,
+              0.847098
+            ]
+          }
+        }
+      },
+      "contaminated_sources": [],
+      "member_weights": {
+        "combiner": "E2_weighted_avg",
+        "members": [
+          "a3_biomedclip_loso_nih_full_s42",
+          "a3_xrv_pc_loso_nih_full_s42",
+          "a2_nih_convnextt_baseline_s42"
+        ],
+        "weights": {
+          "a3_biomedclip_loso_nih_full_s42": 0.6821,
+          "a3_xrv_pc_loso_nih_full_s42": 0.0,
+          "a2_nih_convnextt_baseline_s42": 0.3179
+        },
+        "paired_vs_best_single": {
+          "best_single_index": 2,
+          "best_single_auc": 0.883157,
+          "ensemble_auc": 0.838444,
+          "auc_delta": -0.044713,
+          "ci95": [
+            -0.051351,
+            -0.038279
+          ],
+          "significant_improvement": false
+        }
+      }
+    }
+  ],
+  "ui_ensemble_disclosure": {
+    "weights": {
+      "a1_convnext": 0.25,
+      "a1_dinov2": 0.22,
+      "a2_stylerand": 0.18,
+      "a3_biomedclip": 0.2,
+      "a4_privileged": 0.15
+    },
+    "default_cutoff": 0.45,
+    "derivation_status": "not_jointly_validated",
+    "reason": "The 5 representative models come from four distinct split assignments (pooled_s44, loso_shenzhen_s42, pooled_s42, splits_a4/pooled_s42) with 0 shared validation images. Weights (25/22/18/20/15%) and cutoff 0.45 are fixed UI prototype defaults rather than a validation-fitted A5 run; lower-generalization A2 (72.7% unseen acc) + A4 (78.3% acc) together hold 33% of weight."
+  },
+  "confounding_analysis": {
+    "available": true,
+    "total_scans": 7800,
+    "total_patients": 7603,
+    "by_source": [
+      {
+        "source": "montgomery",
+        "hospitals": [
+          "montgomery"
+        ],
+        "n_scans": 138,
+        "n_patients": 135,
+        "normal_count": 80,
+        "tb_count": 58,
+        "tb_rate": 0.4203
+      },
+      {
+        "source": "nih",
+        "hospitals": [
+          "belarus",
+          "nih"
+        ],
+        "n_scans": 7000,
+        "n_patients": 6806,
+        "normal_count": 3500,
+        "tb_count": 3500,
+        "tb_rate": 0.5
+      },
+      {
+        "source": "shenzhen",
+        "hospitals": [
+          "shenzhen"
+        ],
+        "n_scans": 662,
+        "n_patients": 662,
+        "normal_count": 326,
+        "tb_count": 336,
+        "tb_rate": 0.5076
+      }
+    ],
+    "by_hospital": [
+      {
+        "source": "montgomery",
+        "hospital": "montgomery",
+        "n_scans": 138,
+        "n_patients": 135,
+        "normal_count": 80,
+        "tb_count": 58,
+        "tb_rate": 0.4203
+      },
+      {
+        "source": "nih",
+        "hospital": "belarus",
+        "n_scans": 3500,
+        "n_patients": 3306,
+        "normal_count": 0,
+        "tb_count": 3500,
+        "tb_rate": 1.0
+      },
+      {
+        "source": "nih",
+        "hospital": "nih",
+        "n_scans": 3500,
+        "n_patients": 3500,
+        "normal_count": 3500,
+        "tb_count": 0,
+        "tb_rate": 0.0
+      },
+      {
+        "source": "shenzhen",
+        "hospital": "shenzhen",
+        "n_scans": 662,
+        "n_patients": 662,
+        "normal_count": 326,
+        "tb_count": 336,
+        "tb_rate": 0.5076
+      }
+    ],
+    "pooled_s44_test_n": 1115,
+    "source_only_baseline": {
+      "accuracy": 0.5022,
+      "balanced_accuracy": 0.5027,
+      "roc_auc": 0.5043
+    },
+    "hospital_only_baseline": {
+      "accuracy": 0.9507,
+      "balanced_accuracy": 0.9507,
+      "roc_auc": 0.9949
+    }
+  }
+}

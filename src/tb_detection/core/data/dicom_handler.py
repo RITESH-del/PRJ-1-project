@@ -156,6 +156,31 @@ def _validate_tags(
     return errors
 
 
+TECHNICAL_DICOM_KEYS: tuple[str, ...] = (
+    "source_type",
+    "modality",
+    "patient_position",
+    "body_part_examined",
+    "photometric_interpretation",
+    "rows",
+    "columns",
+    "pixel_spacing",
+    "window_center",
+    "window_width",
+    "is_valid_cxr",
+    "validation_errors",
+)
+
+
+def strip_dicom_phi_metadata(
+    metadata: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    """Return only technical non-PII DICOM fields (strip patient & UIDs)."""
+    if metadata is None:
+        return None
+    return {k: metadata[k] for k in TECHNICAL_DICOM_KEYS if k in metadata}
+
+
 def _extract_metadata(ds: Any) -> dict[str, Any]:
     """Extract standard clinical and imaging tags from DICOM."""
     modality = str(ds.get("Modality", "")).strip().upper()

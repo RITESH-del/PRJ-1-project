@@ -101,6 +101,8 @@ user-manual.pdf
 
 /models/
 
+/results/
+
 reports/**/*.npz
 reports/**/figures/*.png
 reports/TB_Detection_PRJ1_Mid-Term_Report_Updated.docx

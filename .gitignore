@@ -87,8 +87,9 @@ target/
 *.swp
 *.swo
 
-# Mypy cache
+# Mypy & Ruff caches
 .mypy_cache/
+.ruff_cache/
 
 /gpu-utilization-workspace/
 
@@ -103,6 +104,17 @@ user-manual.pdf
 
 /results/
 
+# Model checkpoints, raw archives, and binary data artifacts
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.onnx
+*.zip
+*.npz
+*.parquet
+
 reports/**/*.npz
 reports/**/figures/*.png
 reports/TB_Detection_PRJ1_Mid-Term_Report_Updated.docx
+reports/**/TB_Detection_PRJ1_Mid-Term_Report_Updated.docx
